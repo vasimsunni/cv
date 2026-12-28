@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 500" fill="none">
+ <defs>
+  <linearGradient id="surface" x2=".9" y2="1">
+   <stop stop-color="#7776ff"/><stop offset=".34" stop-color="#32328e"/><stop offset=".7" stop-color="#202664"/><stop offset="1" stop-color="#4b83cb"/>
+  </linearGradient>
+  <linearGradient id="base" x1="0" y1=".2" x2="1" y2=".6"><stop stop-color="#736eff"/><stop offset=".42" stop-color="#161357"/><stop offset=".5" stop-color="#6659ff"/><stop offset=".53" stop-color="#231c79"/><stop offset="1" stop-color="#254b96"/></linearGradient>
+  <linearGradient id="rim"><stop stop-color="#a996ff"/><stop offset=".48" stop-color="#b4acff"/><stop offset="1" stop-color="#54dafa"/></linearGradient>
+  <linearGradient id="beam"><stop stop-color="#8476ff" stop-opacity="0"/><stop offset=".35" stop-color="#9382ff"/><stop offset=".64" stop-color="#79b3ff"/><stop offset="1" stop-color="#57dfff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="aura"><stop stop-color="#5852ff" stop-opacity=".46"/><stop offset="1" stop-color="#3c3dff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fade"><stop offset=".4" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="cut"><ellipse cx="310" cy="270" rx="307" ry="230" fill="url(#fade)"/></mask>
+  <filter id="blur" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="4"/></filter>
+  <pattern id="grid" width="56" height="30" patternUnits="userSpaceOnUse"><path d="M0 0L56 30M0 30L56 0" stroke="#879bff" stroke-opacity=".21" stroke-width=".7"/></pattern>
+  <path id="plane" d="M-169 0Q-169-4-161-8L-12-88Q0-94 12-88L161-8Q177 0 161 8L12 88Q0 94-12 88L-161 8Q-169 4-169 0Z"/>
+  <path id="lip" d="M-169 0V14Q-169 18-161 22L-12 102Q0 108 12 102L161 22Q169 18 169 14V0L0 90Z"/>
+  <g id="layer">
+    <use href="#lip" fill="url(#base)" stroke="#8188ff" stroke-width="1.1"/>
+    <use href="#plane" fill="url(#surface)" fill-opacity=".94" stroke="url(#rim)" stroke-width="1.6"/>
+    <use href="#plane" fill="url(#grid)"/>
+    <use href="#plane" transform="scale(.92)" stroke="url(#rim)" stroke-opacity=".65"/>
+    <path d="M-167 4L-12 87Q0 94 12 87L167 4" stroke="url(#rim)" stroke-width="5" filter="url(#blur)"/>
+    <path d="M-167 4L-12 87Q0 94 12 87L167 4" stroke="#c7d9ff" stroke-width="1.5"/>
+    <path d="M-148 23l24 13m5 3 5 2.7m5 3 5 2.7M108 40l7-4m6-3 7-4m6-3 7-4" stroke="#c4ebff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="dot"><circle r="10" fill="currentColor" opacity=".72" filter="url(#blur)"/><circle r="4" fill="white" stroke="currentColor" stroke-width="2"/></g>
+  <g id="sat">
+   <path d="M-29 0L0-16 29 0V24L0 40-29 24Z" fill="url(#base)" stroke="url(#rim)"/>
+   <path d="M-29 0L0-16 29 0 0 16Z" fill="url(#surface)" stroke="url(#rim)"/><path d="M0 16v23" stroke="#8e9bfd"/>
+   <path d="M-13 0L0-7 13 0 0 7Z" fill="#9bceff"/>
+  </g>
+ </defs>
+ <ellipse cx="310" cy="246" rx="277" ry="243" fill="url(#aura)"/>
+ <path d="M0 0H620V500H0Z" mask="url(#cut)" fill="url(#grid)"/>
+ <g stroke="url(#beam)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 289L106 235 106 194 214 136M42 135L136 185 235 132M178 37L270 86V169M477 17L359 81V140M406 164L553 85H622M463 219L565 164 628 197M446 250L533 297V343L624 392M107 432L207 379V309M87 363L149 330V296L211 263M34 209L66 192 165 245M383 365L498 427H610M346 405L346 444 454 502"/>
+  <path d="M110 55L227 117V206M0 246L166 335M15 382L101 336V309L162 276M151 477L240 429V358M394 122L516 57M452 310L580 241V118M588 395L494 345V317L465 302M381 390L560 486" stroke-dasharray="4 5"/>
+ </g>
+ <g color="#937aff"><use href="#dot" x="106" y="235"/><use href="#dot" x="136" y="185"/><use href="#dot" x="149" y="330"/><use href="#dot" x="207" y="379"/><use href="#dot" x="227" y="117"/></g>
+ <g color="#52dfff"><use href="#dot" x="494" y="345"/><use href="#dot" x="498" y="427"/><use href="#dot" x="533" y="297"/><use href="#dot" x="565" y="164"/><use href="#dot" x="451" y="140"/><use href="#dot" x="346" y="444"/></g>
+ <use href="#sat" x="82" y="340"/><use href="#sat" x="525" y="99"/><use href="#sat" transform="translate(534 322) scale(.85)"/>
+ <g transform="translate(308 330)">
+  <use href="#layer"/><g transform="translate(0 -84)"><use href="#layer"/></g>
+  <g stroke="#a0c9ff" stroke-width="1.4" stroke-dasharray="3 4">
+    <path d="M-134 -147V14M134 -147V14M-84 -116V43M84 -116V43M0 -79V71"/>
+  </g>
+  <g color="#78dfff"><use href="#dot" x="134" y="-14"/><use href="#dot" x="84" y="-67"/><use href="#dot" x="-134" y="-105"/><use href="#dot" y="45"/></g>
+  <g transform="translate(0 -168)">
+   <use href="#layer"/>
+   <use href="#plane" transform="scale(.56)" stroke="url(#rim)" stroke-width="2" fill="#242460"/>
+   <path d="M-146 0H-96M146 0H96M0-79V-51M0 79V51M-93-27L-72-16M93-27L72-16M-93 27L-72 16M93 27L72 16" stroke="url(#rim)" stroke-width="1.8"/>
+   <g color="#8feaff"><use href="#dot" x="119"/><use href="#dot" x="-119"/><use href="#dot" y="66"/><use href="#dot" y="-66"/></g>
+   <g transform="translate(0 -19)">
+    <use href="#layer" transform="scale(.46)"/>
+    <g stroke="white" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-19-10L-37 0-19 10M19-10L37 0 19 10M8-15L-8 15"/></g>
+   </g>
+  </g>
+ </g>
+ <g transform="translate(106 174) scale(.8)"><use href="#sat"/></g>
+</svg>

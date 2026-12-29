@@ -4,7 +4,7 @@
 
 Dubai, United Arab Emirates · [Email](mailto:sunni.vasim@gmail.com) · [LinkedIn](https://www.linkedin.com/in/vasim-sunni/) · [GitHub](https://github.com/vasimsunni)
 
-[**View the interactive CV**](https://vasimsunni.github.io/cv/) · [**Read the PDF**](Vasim-Sunni-CV.pdf) · [Selected architecture projects](#selected-architecture-projects)
+[**View the interactive CV**](https://vasimsunni.github.io/cv/) · [**Read the PDF**](Vasim-Sunni-CV.pdf) · [Software Architecture Case Studies](#software-architecture-case-studies)
 
 ## Professional summary
 
@@ -48,7 +48,9 @@ India · 5 Years
 - Full-stack development of enterprise applications using ASP.NET MVC, Web API, Angular and SQL Server.
 - Content management systems and administrative portals used jQuery, Bootstrap, HTML and CSS. Maintenance and feature delivery spanned the web, API and database layers.
 
-## Selected architecture projects
+## Software Architecture Case Studies
+
+A selection of recent projects at xCube and earlier work in education and mobility.
 
 ### xCube Stream
 

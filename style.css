@@ -48,7 +48,7 @@ figcaption .icon{width:15px;height:15px}
 .hero figcaption{justify-content:center;margin-top:8px}
 #architecture{padding-top:48px}
 #architecture h2{margin-bottom:21px}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:0 10px;border-bottom:1px solid var(--rule)}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px;border-bottom:1px solid var(--rule)}
 #tabs a{text-align:center;font-size:15px;color:var(--copy);padding:11px 5px 15px;border-bottom:3px solid transparent;margin-bottom:-1px}
 #tabs a[aria-current],#tabs a:hover{color:var(--teal);border-color:var(--teal)}
 #tabs a[aria-current]{font-weight:700}

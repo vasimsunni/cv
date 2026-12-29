@@ -8,7 +8,7 @@ Dubai, United Arab Emirates · [Email](mailto:sunni.vasim@gmail.com) · [LinkedI
 
 ## Professional summary
 
-14 years in .NET engineering, from real-time systems to enterprise platforms. xCube Stream supplies all live market data in the mobile app. At EdAid, automation reduced manual work by 30%. At Timeline, technical leadership spanned 13 developers across in-house and offshore teams.
+I judge a design by how easily the next engineer can change it. After 14 years of building .NET systems, I still enjoy sitting down with a junior developer to trace how a single change travels from the database through an API to the screen a customer sees.
 
 ## Professional experience
 
@@ -182,7 +182,7 @@ The map and the booking status update as the trip progresses. Riders can follow 
 
 ## AI-assisted engineering
 
-**Design and implementation** — OpenAI Codex and Claude support daily design exploration, coding and test generation. For xCube Stream, AI agents generated the implementation. The engineering role covered all architectural decisions, personal review of generated code and verification against the live feed.
+**Design and implementation** — I use OpenAI Codex and Claude daily to explore designs, write code and test edge cases. For xCube Stream, I designed the architecture and used AI agents to generate the implementation. I reviewed the code myself and checked the results against live market data.
 
 **Market data validation** — Automated tests missed errors in how the app ranked market movers. Comparing the original feed with WebSocket messages and the displayed rankings revealed where the selection and scaling rules needed correction.
 

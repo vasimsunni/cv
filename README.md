@@ -1,6 +1,6 @@
 # Vasim Sunni
 
-**Software Architect | Technical Lead | .NET, FinTech & Capital Markets | AI-Assisted Engineering**
+**Software Architect | Technical Lead | .NET & Distributed Systems | AI-Assisted Engineering**
 
 Dubai, United Arab Emirates · [Email](mailto:sunni.vasim@gmail.com) · [LinkedIn](https://www.linkedin.com/in/vasim-sunni/) · [GitHub](https://github.com/vasimsunni)
 
@@ -8,7 +8,7 @@ Dubai, United Arab Emirates · [Email](mailto:sunni.vasim@gmail.com) · [LinkedI
 
 ## Professional summary
 
-14 years in software engineering, specialising in .NET architecture for trading and banking. Experience spans real-time market data at xCube, a payments platform processing over a million transactions a year at EdAid and technical leadership of 13 developers at Timeline.
+14 years in software engineering across government, mobility, education, enterprise applications and financial services. Work spans .NET architecture, distributed systems, API integration and technical leadership of 13 developers across in-house and offshore teams.
 
 ## Professional experience
 
@@ -28,9 +28,9 @@ Dubai, UAE · 2025 – Present
 
 Dubai, UAE · 3 Years, 8 Months
 
-- The .NET microservices platform processed more than one million financial transactions a year. Stripe, GoCardless and Plaid integrations supported payments for 12,000+ students with 99.9% payment accuracy.
+- Shared .NET microservices supported student dashboards and partner portals and processed more than one million financial transactions a year. Stripe, GoCardless and Plaid integrations supported payments for 12,000+ students with 99.9% payment accuracy.
 - Moving recurring work from customer requests to Azure WebJobs and backend APIs reduced manual work by 30%. RabbitMQ and MassTransit let payment services exchange events asynchronously.
-- Engineering responsibilities included API architecture from inception, service and code reviews, mentoring, technical interviews and production deployments.
+- Technical responsibilities spanned the original API architecture, Vue.js dashboards, partner portals, code reviews, mentoring, technical interviews and production deployments.
 
 ### Timeline Technology Solutions — Senior .NET Project Lead
 
@@ -39,7 +39,7 @@ Dubai, UAE · 3 Years, 6 Months
 - Technical leadership of 13 developers across internal and offshore teams delivering government and enterprise applications.
 - Clean Architecture and shared design patterns let teams add features without redesigning common components. CI/CD and mandatory pull request reviews before user acceptance testing (UAT) helped reduce production defects.
 - Client requirements shaped solution designs, demonstrations and release plans. Team development included hands-on frontend and backend mentoring and technical interviews.
-- Payment integrations covered PayKii, Ding, EPay and Braintree. Legacy application performance improved by up to 25%.
+- Angular dashboards, forms and reusable .NET components supported government and enterprise workflows. Legacy application performance improved by up to 25%.
 
 ### Twin Infosys Solutions — Full-Stack .NET Developer
 
@@ -49,6 +49,70 @@ India · 5 Years
 - Content management systems and administrative portals used jQuery, Bootstrap, HTML and CSS. Maintenance and feature delivery spanned the web, API and database layers.
 
 ## Selected architecture projects
+
+### Event and delegation management
+
+Government event teams need to manage events and visiting delegations together. A change to an event form should leave the access rules for delegation records intact.
+
+**Where access rules live**
+
+An Angular portal sends requests to a .NET Web API. The API validates the sign-in token before processing a request. Clean Architecture keeps the event and delegation rules separate from both the screens and the Oracle database.
+
+**What this changes for staff**
+
+Coordinators manage both activities in one portal. The same access checks apply when staff move between event details and delegation records, and developers can update forms without duplicating those checks.
+
+![The web API checks the sign-in token before event and delegation requests reach application rules and Oracle.](charts/events.svg)
+
+*.NET Core · Angular · Web API · JWT · Oracle*
+
+### Live ride booking and tracking
+
+A booking confirmation tells passengers that a driver is on the way. It cannot tell them where the vehicle is now or whether the trip status has changed.
+
+**How the booking stays current**
+
+SignalR keeps a connection open between the booking service and the rider’s screen. Location updates move the vehicle on the map, while trip status updates change the booking information. Both travel over the same connection.
+
+**What the passenger sees**
+
+The map and the booking status update as the trip progresses. Riders can follow the driver’s approach and see a status change without refreshing the page or checking a separate screen.
+
+![Position and trip status updates reach the rider through the same SignalR channel, keeping the map and booking status current.](charts/rides.svg)
+
+*ASP.NET MVC · SignalR · SQL Server · jQuery*
+
+### EdAid student and partner portals
+
+Students and education partners need up-to-date account information. Checking a balance is a short request, while recurring payments and provider checks can take longer and sometimes need another attempt.
+
+**How the portals share services**
+
+Both Vue.js portals use the same .NET APIs. CQRS separates account queries from payment commands. RabbitMQ delivers background tasks to workers, and Azure WebJobs handles recurring work independently of the browser session.
+
+**Impact on students and staff**
+
+Students can check an account without waiting for recurring work to finish. Automation reduced manual processing by 30% on a platform serving more than 12,000 students and processing over a million transactions a year.
+
+![Shared APIs separate account queries from payment commands. Background work moves through RabbitMQ to workers so account reads can proceed independently.](charts/portals.svg)
+
+*.NET Core · Vue.js · CQRS · RabbitMQ · Azure WebJobs*
+
+### Content, HR and recruitment portal
+
+Job seekers need a public view of open positions. Government staff need tools for publishing content, maintaining employee records and keeping vacancy listings current.
+
+**Two audiences, one portal**
+
+The ASP.NET MVC application combines a content management system, HR administration and a public job board. Staff maintain content and personnel records through administrative screens. Visitors browse published information and vacancies.
+
+**Impact on service delivery**
+
+The portal brings three services together while keeping staff tasks separate from the public experience. Applicants can find vacancies alongside other government information, and staff have a dedicated place to keep listings up to date.
+
+![Public users browse content and jobs. Staff manage published content and HR records through administrative tools.](charts/services.svg)
+
+*ASP.NET MVC · SQL Server · jQuery · Bootstrap*
 
 ### xCube Stream
 
@@ -148,7 +212,7 @@ Compliance staff can follow activity across four workflows, from onboarding to a
 
 ## AI-assisted engineering
 
-**Design and implementation** — OpenAI Codex and Claude support daily design exploration, coding and test generation. For xCube Stream, AI agents generated the implementation. Architecture decisions, personal code review and verification against the live feed remained part of the backend role.
+**Design and implementation** — OpenAI Codex and Claude support daily design exploration, coding and test generation. For xCube Stream, AI agents generated the implementation. The engineering role covered all architectural decisions, personal review of generated code and verification against the live feed.
 
 **Market data validation** — Automated tests missed errors in how the app ranked market movers. Comparing the original feed with WebSocket messages and the displayed rankings revealed where the selection and scaling rules needed correction.
 
@@ -162,7 +226,7 @@ Compliance staff can follow activity across four workflows, from onboarding to a
 - **AI Integration & Validation** — Model Context Protocol (MCP), AI-Assisted Diagnostics, Log Redaction, Cross-Checking Generated Code, Business Rule Validation
 - **Integration Architecture** — API Contracts, OpenAPI, API Versioning, Backward Compatibility, API Gateways, WebSockets, Event-Driven Architecture
 - **Resilience & Data Consistency** — Idempotency, Reconciliation, Retry Policies, Distributed Caching, Rate Limiting, Fault Recovery, Batch Processing
-- **FinTech & Capital Markets** — Brokerage, Market Data, IPOs, Portfolio Valuation, P&L, TWR, AML, KYC, Digital Wallets, Virtual Accounts, Payments
+- **Domain Expertise** — Government Services, CMS, HR, Mobility, Education, FinTech, Capital Markets, Payments, AML, KYC
 - **Backend & Messaging** — C#, .NET 8, .NET 10, ASP.NET Core, REST APIs, gRPC, RabbitMQ, MassTransit, YARP, SignalR, Background Services
 - **Data Architecture** — SQL Server, Oracle, PostgreSQL, MongoDB, Cosmos DB, Redis, Entity Framework Core, Dapper, Data Modelling
 - **Security & Identity** — OAuth 2.0, OpenID Connect, JWT, Mutual TLS (mTLS), Claims-Based Authorisation, Access Control, UAE PASS

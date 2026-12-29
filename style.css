@@ -48,8 +48,8 @@ figcaption .icon{width:15px;height:15px}
 .hero figcaption{justify-content:center;margin-top:8px}
 #architecture{padding-top:48px}
 #architecture h2{margin-bottom:21px}
-#tabs{display:flex;justify-content:space-between;gap:10px 18px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
-#tabs a{font-size:15px;color:var(--copy);padding:11px 5px 15px;border-bottom:3px solid transparent;margin-bottom:-1px}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:0 10px;border-bottom:1px solid var(--rule)}
+#tabs a{text-align:center;font-size:15px;color:var(--copy);padding:11px 5px 15px;border-bottom:3px solid transparent;margin-bottom:-1px}
 #tabs a[aria-current],#tabs a:hover{color:var(--teal);border-color:var(--teal)}
 #tabs a[aria-current]{font-weight:700}
 .case{display:grid;grid-template-columns:1fr 1.08fr;gap:6%;padding-top:40px;align-items:start}
@@ -101,7 +101,7 @@ footer .btn{margin-left:auto}
 #menu{display:flex;padding:9px 2px}#menu .icon{width:23px;height:23px}
 #menu[aria-expanded=false] .close,#menu[aria-expanded=true] .menu{display:none}
 .intro{padding:47px 0}.hero figcaption{flex-wrap:wrap;gap:2px 10px}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);border:0;gap:4px 0}
+#tabs{display:grid;grid-template-columns:repeat(2,1fr);border:0;gap:4px 0}
 #tabs a{text-align:center;padding:10px 2px;border-bottom:2px solid var(--rule)}
 #tabs a[aria-current]{background:var(--wash);border-color:var(--teal)}
 .case-copy{font-size:15px}.case figure{align-self:center}

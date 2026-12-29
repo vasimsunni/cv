@@ -4,7 +4,7 @@
 
 Dubai, United Arab Emirates · [Email](mailto:sunni.vasim@gmail.com) · [LinkedIn](https://www.linkedin.com/in/vasim-sunni/) · [GitHub](https://github.com/vasimsunni)
 
-[**View the interactive CV**](https://vasimsunni.github.io/cv/) · [**Read the PDF**](Vasim-Sunni-CV.pdf) · [Architecture decisions](#architecture-decisions)
+[**View the interactive CV**](https://vasimsunni.github.io/cv/) · [**Read the PDF**](Vasim-Sunni-CV.pdf) · [Selected architecture projects](#selected-architecture-projects)
 
 ## Professional summary
 
@@ -20,17 +20,13 @@ I use OpenAI Codex and Claude daily to compare designs, generate code and tests,
 
 Dubai, UAE · 2025 – Present
 
-- Own backend design for assigned trading and banking integrations, from database models and API contracts to implementation, testing and deployment with the infrastructure team.
-- Conceived and designed xCube Stream, the WebSocket service that delivers all live market data to the mobile app through a single subscription interface. This removed the need for the app to connect directly to external market data providers.
-- Directed AI coding agents to implement Stream. Reviewed generated code and verified results against the market data feed.
-- Led backend integration with StockGro, defining account linking, trading permissions and wallet access in xCube Connect.
-- Led backend design and delivery of Emirates NBD Instant Deposit, from virtual account design to production rollout.
-- Designed the ADX IPO integration and reworked DFM processing to share a common workflow while isolating exchange-specific rules.
-- Designed profit and loss (P&L) and time-weighted return (TWR) engines with the Trading and Market Making teams.
-- Introduced Docker, Redis and Elasticsearch for service deployment, caching and diagnostics. Other developers adopted all three.
-- Specified data masking and query controls for AI-assisted diagnostics using the Model Context Protocol (MCP) and Elasticsearch.
-- Updated the existing UAE PASS integration to meet new sign-in security requirements and limit the identity data returned during onboarding.
-- Designed a password recovery workflow with shared Redis session state, controlled retries and localised responses for mobile clients.
+- Take ownership of assigned backend solutions from requirements and database design through API contracts, implementation, user acceptance testing (UAT) and release. Coordinate deployment decisions with the infrastructure team.
+- Proposed and designed xCube Stream, the WebSocket service behind the mobile app’s live market data. Built a socket playground so client developers could subscribe to instruments, inspect updates and test integrations independently.
+- Introduced Docker, Redis and Elasticsearch at xCube and implemented the first use cases. Other developers adopted them for deployment, caching and diagnostics across their projects.
+- Served as the primary backend contact for StockGro and led the Emirates NBD Instant Deposit integration. Worked directly with partner engineers on API behaviour, test scenarios and production readiness.
+- Built the ADX IPO integration, improved the DFM workflow and introduced batch processing with selective retries for Flagright AML screening.
+- Worked with Trading and Market Making to define and verify investment performance calculations. Produce and review monthly TWR reports.
+- Updated UAE PASS authentication to meet new security requirements and designed a mobile account recovery workflow using shared Redis session state and controlled retries.
 
 ### EdAid FinTech Ltd — Senior Software Engineer
 
@@ -63,99 +59,111 @@ India · 5 Years
 - Built content management systems and administrative portals with jQuery, Bootstrap, HTML and CSS.
 - Maintained existing systems and delivered features across the web, API and database layers.
 
-## Architecture decisions
+## Selected architecture projects
 
 ### xCube Stream
 
-**Sharing a market feed across mobile clients**
+I proposed and designed the WebSocket service that supplies all live market data to xCube’s mobile app. Screens subscribe to prices, order books and top movers through one interface. Stream manages access, calculates rankings and distributes updates.
 
-The mobile app once depended on a third-party feed for prices, order books and top movers. I designed a WebSocket gateway that now supplies all of the app’s live market data.
+**Shared subscriptions**
+
+Each gateway instance shares one upstream subscription among investors following the same instrument. A new subscriber receives the latest available snapshot, so the screen can show a price even before the next trade. Stream restores subscriptions when the feed reconnects.
+
+**A second use for the feed**
+
+I designed Stream to retain selected bond prices in Redis. The market data API consults Redis only when a primary quote is missing, preserving valid quotes from the original source.
 
 ![The gateway reuses an active upstream subscription on the same instance. Otherwise it subscribes to the feed. Both paths deliver an available snapshot and subsequent updates.](charts/stream.svg)
-
-**Subscription ownership** — Each gateway instance tracks which clients follow an instrument. It reuses an active feed subscription or opens one for the first subscriber. The backend enforces access rules and calculates rankings.
-
-**Recovery and verification** — A reverse proxy can route a connection, but it cannot restore subscription state. Stream restores subscriptions after a feed interruption and sends an available snapshot before live updates. I built a socket playground to compare what clients received with the feed.
 
 *.NET 8 · WebSockets · YARP · Redis · Elasticsearch*
 
 ### Emirates NBD Instant Deposit
 
-**Preventing a second credit when a notification arrives late**
+Instant Deposit lets investors fund their xCube trading accounts through Emirates NBD. I led the backend integration from virtual account design to production launch, working directly with the bank’s engineers.
 
-I led the backend integration with Emirates NBD from virtual account design through UAT and production rollout. The critical distinction was between receiving a bank notification and confirming the brokerage credit.
+**Automatic matching**
+
+The wallet uses the virtual account to identify the investor, checks the sender and routes eligible transfers for credit. I refined the matching rules to handle abbreviated names while preserving sender checks.
+
+**Two records can describe one transfer**
+
+A bank notification can arrive after the operations team has credited a manual deposit. I added a review step where staff can check account history and link the notification to the existing credit. If posting fails, the wallet can retry that step after confirming the outcome.
 
 ![Review exceptions and link an existing deposit if applicable. Eligible deposits go to brokerage posting. Confirm the posting outcome before retrying a failure.](charts/deposits.svg)
-
-**Separate receipt from posting** — The wallet records the notification and checks the sender and account. If a customer has already made a manual deposit for the same transfer, operations staff can link the two records after reviewing the account history.
-
-**Safe recovery** — An approved deposit proceeds to brokerage posting. A confirmed failure can be retried at that step. If the outcome is unclear, the first question is whether the account has already been credited.
 
 *.NET · REST APIs · OAuth 2.0 · Mutual TLS*
 
 ### xCube Connect
 
-**Applying exchange permissions before querying orders**
+xCube Connect lets customers of partner platforms trade on UAE exchanges through xCube. I extended the original iVestor integration for StockGro. As their primary backend contact, I defined API contracts and worked with their engineers to test account linking, trading and wallet access.
 
-I extended an existing iVestor integration for StockGro and served as its primary backend contact. I worked with their engineers on account linking, API contracts and integration tests for UAE trading.
+**Account selection before the order query**
+
+I moved the permission check ahead of the order query. Connect sends only eligible linked accounts to the order service and skips the call when none qualify.
+
+**One policy across the trading journey**
+
+An investor may have access to two exchanges through xCube and just one through a partner. I applied the same rule to order actions, open orders and execution history so each view reflects what that partner can offer.
 
 ![The partner channel and linked investor determine which accounts can access each exchange. Empty scope stops the query. Eligible accounts constrain the downstream request.](charts/connect.svg)
 
-**Where to enforce access** — Filtering a response after retrieving every order would bring unrelated records into the partner request. I moved the decision ahead of the query. Connect passes only eligible accounts to the order service and skips the query when none qualify.
-
-**Consistent policy** — The same partner and exchange rules apply to order actions, open orders and execution history. The wallet retains responsibility for withdrawal debits across channels.
-
 *ASP.NET Core · OpenAPI · OAuth 2.0 · SQL Server*
 
-### ADX and DFM subscriptions
+### ADX and DFM IPO subscriptions
 
-**Supporting two exchanges without duplicating the IPO lifecycle**
+The xCube IPO service lets investors subscribe to public offerings, track allocations and receive refunds. I built the Abu Dhabi Securities Exchange (ADX) integration from scratch, worked directly with ADX through launch and refactored the existing Dubai Financial Market (DFM) integration.
 
-I built the Abu Dhabi Securities Exchange (ADX) IPO integration and refactored the existing Dubai Financial Market (DFM) implementation. I worked directly with ADX on requirements, API tests and launch.
+**A common workflow for investors**
+
+I separated the steps an investor goes through from the messages each exchange expects. The shared workflow checks the investor number and eligibility, then blocks the funds needed for the subscription.
+
+**A separate contract for each exchange**
+
+Each integration translates its exchange’s requests and status updates. After allocation, the common workflow handles refunds and investor notifications. That separation lets us change how one exchange reports an allocation without rewriting the refund logic for both.
 
 ![Shared investor checks lead to exchange-specific processing. Both exchanges return status and allocation data to the common workflow.](charts/ipo.svg)
 
-**What the exchanges share** — Both workflows need an investor number, an eligibility check and a way to block funds for a subscription. I kept those responsibilities in the common workflow.
-
-**What stays separate** — The exchange integrations translate requests and status responses for their own contracts. Once allocation results arrive, the shared workflow handles refunds and investor notifications. This keeps a change to one exchange’s contract local to its integration.
-
 *.NET · RabbitMQ · Redis · SQL Server*
 
-### Investment performance
+### Investment performance and reporting
 
-**Distinguishing portfolio growth from money moving in**
+I designed xCube’s profit and loss (P&L) and time-weighted return (TWR) calculations with the Trading and Market Making teams. The reports separate investment gains from changes in the cash and shares an investor holds.
 
-I designed the profit and loss (P&L) and time-weighted return (TWR) calculations with Trading and Market Making. An incoming share transfer increases portfolio value even when the market price is unchanged.
+**Accounting for share transfers**
+
+Moving shares into an account raises its value even if prices stay flat. I corrected how the calculation reads transfer direction from Oracle and defined the opening balance rules for accounts with no previous closing valuation.
+
+**Daily checks support monthly reporting**
+
+I verified earnings by hand before building daily checks into the TWR job. The P&L job can catch up the day after a missed run. I produced the 2025 year-end P&L reports and verify the monthly TWR reports before sharing them.
 
 ![Classify external cash and share movements separately from changes in the value of investments. Verify daily earnings before reporting period returns.](charts/returns.svg)
 
-**Financial correctness** — I corrected how the Oracle data mapped incoming and outgoing shares and handled accounts with no prior closing valuation. I checked the earnings by hand before adding daily verification to the TWR job.
-
-**Reporting and recovery** — The P&L job checks the prior period so it can recover a missed run the following day. I produced the 2025 year-end P&L reports and continue to verify monthly TWR reports, using ChatGPT as an additional check.
-
 *Oracle · Dapper · .NET background services · Excel*
 
-### Flagright screening
+### Flagright AML integration
 
-**Recovering individual records from a partially successful batch**
+I built xCube’s Flagright integration for anti-money laundering (AML) screening across onboarding, deposits, withdrawals and orders. I later replaced one API call per record with batch submissions.
 
-I built the Flagright anti-money laundering (AML) integration for onboarding, deposits, withdrawals and orders. Sending one request per record generated unnecessary traffic as the workload grew.
+**Individual results within a batch**
+
+A batch can reach Flagright successfully while individual records still need attention. I matched each result to its original record so the service knows which items are complete, which can be retried and which need review.
+
+**Retry only what needs another attempt**
+
+If one customer record fails, the next pass can resubmit just that record within the provider’s rate limits. The integration makes fewer API calls and avoids screening the accepted customers again.
 
 ![Match individual results to the submitted batch. Keep accepted records complete, retry eligible failures and review unresolved results before any replay.](charts/aml.svg)
-
-**Batch submission** — I grouped records into batches and introduced rate-limit handling. Batching reduced the number of API calls, but a successful HTTP response alone could no longer establish that every record had been accepted.
-
-**Record-level recovery** — The integration matches each result to its submitted record. It leaves accepted items alone, retries eligible failures and separates ambiguous outcomes for review. This avoids replaying an entire batch to recover one customer.
 
 *.NET 10 · REST APIs · Entity Framework Core · Dapper*
 
 ## AI-assisted engineering
 
-**Architecture and implementation** — I use OpenAI Codex and Claude daily to test design assumptions, generate implementation code and draft tests. For xCube Stream, I defined the architecture and directed the agents that generated the code. I reviewed the implementation and verified the resulting behaviour.
+**From design to code** — I use OpenAI Codex and Claude daily to explore design options, generate code and draft tests. For xCube Stream, I defined the service boundaries, subscription behaviour and recovery rules. AI agents generated the implementation. I made the architectural decisions and personally reviewed the code.
 
-**Independent review** — I ask a second agent to challenge a change, then check it myself against the business rules. For example, comparing live market rankings with the app exposed selection and scaling errors that the automated tests had missed.
+**Checking against live behaviour** — I often ask a second agent to challenge an implementation. For Stream, I compared the market feed, the messages in the socket playground and the rankings in the app. That comparison exposed errors in how the service selected and scaled values for top movers.
 
-**Production diagnostics** — I defined query controls and data masking for Model Context Protocol (MCP) tools that analyse Elasticsearch logs. I check how many distinct requests were affected because a single request can produce multiple log entries.
+**Verifying reports and diagnostics** — I use ChatGPT as a second check on monthly TWR reports and verify the results myself. For AI-assisted diagnostics, I defined data masking and query controls for Model Context Protocol (MCP) tools that analyse Elasticsearch logs. I count distinct requests to avoid counting repeated log entries as separate incidents.
 
 ## Technical skills
 

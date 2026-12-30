@@ -8,8 +8,8 @@
 <link rel="canonical" href="https://vasimsunni.github.io/cv/architecture.html">
 <link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="architecture.css?v=2">
-<script defer src="architecture.js?v=2"></script>
+<link rel="stylesheet" href="architecture.css?v=3">
+<script defer src="architecture.js?v=3"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to architecture</a>
@@ -31,10 +31,10 @@
 </nav>
 <div class="walkthrough">
 <figure>
-<a class="system-map" href="assets/services.svg?v=4" target="_blank" rel="noopener" aria-label="Open full-size architecture diagram">
-<img width="960" height="844" src="assets/services.svg?v=4" alt="Web and mobile clients use a JWT and a BFF. Partners use API keys and mutual TLS. The gateway routes authorised requests to ASP.NET Core services. Account manages users and profiles. Portfolio manages orders and displays positions, cash movements and share history. Each has a private database and a Redis cache. The Transactions service commits a ledger entry and an outbox event together. RabbitMQ routes TransactionPosted to separate Account, Portfolio, Notification and Monitoring queues. Every service owns its database.">
+<a class="system-map" href="assets/services.svg?v=5" target="_blank" rel="noopener" aria-label="Open full-size architecture diagram">
+<img width="960" height="872" src="assets/services.svg?v=5" alt="Web and mobile clients use a JWT and a BFF. Partners use API keys and mutual TLS. The gateway routes authorised requests to ASP.NET Core services. Account manages users and profiles. Portfolio manages orders and displays positions, cash movements and share history. Each has a private database and a Redis cache. The Transactions service commits a ledger entry and an outbox event together. RabbitMQ routes TransactionPosted to separate Account, Portfolio, Notification and Monitoring queues. Notification sends email, SMS or push alerts and stores delivery history in MongoDB. Each service owns its data.">
 </a>
-<figcaption><span class="line-key">Direct flow</span><span class="line-key event-key">Event</span><a href="assets/services.svg?v=4" target="_blank" rel="noopener">Full size <svg aria-hidden="true" class="icon ext" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></figcaption>
+<figcaption><span class="line-key">Direct flow</span><span class="line-key event-key">Event</span><a href="assets/services.svg?v=5" target="_blank" rel="noopener">Full size <svg aria-hidden="true" class="icon ext" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></figcaption>
 </figure>
 <div class="notes" aria-live="polite" aria-atomic="true">
 <article data-path="all">
@@ -80,20 +80,21 @@
 <h3>Account and Portfolio</h3>
 <p>Account updates recent activity. Portfolio applies the cash and share movements to its holdings and transaction history. Each service records the event ID with its update so a repeat delivery cannot apply the same movement twice.</p>
 <h3>Notification and Monitoring</h3>
-<p>Notification sends a SignalR alert to authorised subscribers and records delivery history in MongoDB. Monitoring evaluates the transaction against its rules and stores any cases for review in its own PostgreSQL database.</p>
+<p>Notification uses the customer’s preferences to select email, SMS or push and records delivery attempts in MongoDB. Monitoring checks the same transaction against its rules and stores cases for review in PostgreSQL.</p>
 </article>
 <article data-path="recover">
 <h2>What if notifications fail?</h2>
 <h3>Isolate the failure</h3>
 <p>A notification failure leaves the ledger intact. The other queues can continue updating account activity, portfolio holdings and monitoring cases while the notification consumer retries.</p>
 <h3>Retry and replay</h3>
-<p>Transient failures get bounded retries. After the last attempt the message moves to a dead-letter queue. A replay keeps the original event ID so the consumer can check delivery history and clients can ignore duplicate alerts.</p>
+<p>The consumer retries temporary delivery failures up to a limit, then moves the message to a dead-letter queue. On replay, it checks the event ID, recipient and channel against delivery history to skip confirmed deliveries.</p>
 <h3>Trace the incident</h3>
 <p>A trace ID connects the API request with the message and its delivery attempts. Services remove credentials and sensitive fields before OpenTelemetry exports logs to Elasticsearch. Engineers can follow the trace in Kibana.</p>
 </article>
 </div>
 </div>
-<a class="more" href="./#architecture">View software architecture case studies <svg aria-hidden="true" class="icon arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+<a class="more" href="./#case-0">Explore the xCube Stream WebSocket gateway <svg aria-hidden="true" class="icon arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+<a class="more" href="./#architecture">All architecture case studies</a>
 </main>
 </body>
 </html>

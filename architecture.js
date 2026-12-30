@@ -9,7 +9,7 @@ const descriptions = {
   access: 'Web and mobile clients use the BFF. Partner requests pass directly from the gateway to authorised service endpoints.',
   write: 'Transactions commits ledger entries and an outbox event together, then publishes TransactionPosted to RabbitMQ.',
   deliver: 'RabbitMQ sends independent copies of TransactionPosted to Account, Portfolio, Notification and Monitoring.',
-  recover: 'The notification queue and its consumer are highlighted. Other queues can keep processing during retries.'
+  recover: 'The notification queue retries failed email, SMS or push deliveries while the other services continue processing.'
 };
 
 function selectPath() {

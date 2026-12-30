@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 844" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 872" role="img" aria-labelledby="t d">
 <title id="t">Distributed .NET architecture with service-owned data and RabbitMQ</title>
-<desc id="d">Web and mobile clients use a JWT and a BFF. Partners use API keys and mutual TLS. The gateway routes authorised requests to ASP.NET Core services. Account manages users and profiles. Portfolio manages orders and displays positions, cash movements and share history. Each has a private database and a Redis cache. The Transactions service commits a ledger entry and an outbox event together. RabbitMQ routes TransactionPosted to separate Account, Portfolio, Notification and Monitoring queues. Every service owns its database.</desc>
+<desc id="d">Web and mobile clients use a JWT and a BFF. Partners use API keys and mutual TLS. The gateway routes authorised requests to ASP.NET Core services. Account manages users and profiles. Portfolio manages orders and displays positions, cash movements and share history. Each has a private database and a Redis cache. The Transactions service commits a ledger entry and an outbox event together. RabbitMQ routes TransactionPosted to separate Account, Portfolio, Notification and Monitoring queues. Notification sends email, SMS or push alerts and stores delivery history in MongoDB. Each service owns its data.</desc>
 <defs>
 <marker id="a0" viewBox="0 0 10 10" orient="auto-start-reverse" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12"><path d="M0 0 10 5 0 10Z" fill="#456678"/></marker>
 <marker id="a1" viewBox="0 0 10 10" orient="auto-start-reverse" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12"><path d="M0 0 10 5 0 10Z" fill="#076b61"/></marker>
@@ -24,7 +24,7 @@ text{font-family:Arial,sans-serif}
   .badge{font-size:25px}
 }
 </style>
-<rect width="960" height="844" fill="#fff"/>
+<rect width="960" height="872" fill="#fff"/>
 <g id="access"/><g id="read"/><g id="write"/><g id="deliver"/><g id="recover"/>
 <g class="flow">
 <g class="access read write">
@@ -150,19 +150,21 @@ text{font-family:Arial,sans-serif}
 <path d="M808 614V659" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
 </g>
 <g class="deliver recover retry">
-<rect x="6" y="662" width="460" height="82" rx="12" fill="#f1f6f8" stroke="#b3cbd3" stroke-width="2"/>
+<rect x="6" y="662" width="460" height="110" rx="12" fill="#f1f6f8" stroke="#b3cbd3" stroke-width="2"/>
 <g class="decor" transform="translate(25 675) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21h22l-3-5v-6a8 8 0 0 0-16 0v6ZM11 25q3 4 6 0"/></g>
-<text class="heading" x="256" y="696" text-anchor="middle" fill="#12344b" font-size="26" font-weight="700">Notification · SignalR</text>
-<text class="sub" x="236" y="726" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Delivery history · MongoDB</text>
+<text class="heading" x="256" y="696" text-anchor="middle" fill="#12344b" font-size="26" font-weight="700">Notification service</text>
+<text class="sub" x="236" y="726" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Email, SMS &amp; push alerts</text>
+<text class="sub" x="236" y="754" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Delivery history · MongoDB</text>
 </g>
 <g class="deliver">
-<rect x="494" y="662" width="460" height="82" rx="12" fill="#f1f6f8" stroke="#b3cbd3" stroke-width="2"/>
+<rect x="494" y="662" width="460" height="110" rx="12" fill="#f1f6f8" stroke="#b3cbd3" stroke-width="2"/>
 <g class="decor" transform="translate(513 675) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="11" cy="11" r="9"/><path d="M18 18l8 8M5 11h3l2-4 3 8 2-4h2"/></g>
 <text class="heading" x="744" y="696" text-anchor="middle" fill="#12344b" font-size="26" font-weight="700">Transaction monitoring</text>
-<text class="sub" x="724" y="726" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Review cases · PostgreSQL</text>
+<text class="sub" x="724" y="726" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Check transaction rules</text>
+<text class="sub" x="724" y="754" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Review cases · PostgreSQL</text>
 </g>
 </g>
-<g transform="translate(0 28)"><rect x="6" y="762" width="948" height="50" rx="10" fill="#edf4f7" stroke="none" stroke-width="2"/>
+<g transform="translate(0 56)"><rect x="6" y="762" width="948" height="50" rx="10" fill="#edf4f7" stroke="none" stroke-width="2"/>
 <g class="decor" transform="translate(21 772) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 14h6l5-11 6 22 5-11h6"/></g>
 <text x="150" y="795" text-anchor="middle" fill="#12344b" font-size="22" font-weight="700">Redacted logs</text>
 <path d="M242 787h52" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>

@@ -55,13 +55,13 @@ India · 5 Years
 
 Selected architecture decisions across distributed systems, AI integration, payments and real-time applications.
 
-### xCube Stream — WebSocket subscription management
+### xCube Stream — Real-time gateway for market data
 
 The mobile app once depended directly on an external market data provider. A newly opened order book needed an initial price even when the market was idle.
 
 **Shared upstream subscriptions**
 
-xCube Stream validates the client and routes each instrument subscription to a local subscriber group. Each gateway instance maintains one upstream subscription per instrument and distributes the updates to all authorised subscribers.
+xCube Stream is a dedicated WebSocket gateway. It validates the client and groups authorised subscribers by instrument. Each gateway instance shares one upstream subscription per instrument across the group.
 
 **Snapshot delivery and feed recovery**
 

@@ -1,34 +1,143 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="510" height="295" viewBox="0 0 510 295" role="img" aria-labelledby="title desc">
-<title id="title">Enterprise application architecture</title>
-<desc id="desc">Web portals and mobile apps use .NET services. APIs handle requests and use a queue to delegate work to background services.</desc>
-<defs>
-<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#d7e4e7"/></pattern>
-<marker id="arrow" markerWidth="7" markerHeight="7" refX="5.4" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5 0 7Z" fill="#146e6b"/></marker>
-</defs>
-<rect width="510" height="295" fill="url(#dots)"/>
-<g fill="white" stroke="#94afba" stroke-width="1.25">
-<rect x="9" y="46" width="116" height="84" rx="7"/>
-<rect x="385" y="46" width="116" height="84" rx="7"/>
-<rect x="193" y="205" width="124" height="53" rx="6"/>
-<rect x="385" y="205" width="116" height="53" rx="6"/>
-<rect x="183" y="37" width="144" height="102" rx="7" fill="#12354a" stroke="#12354a"/>
-</g>
-<g fill="none" stroke="#146e6b" stroke-width="1.65" marker-end="url(#arrow)">
-<path d="M125 88h55"/><path d="M385 88h-55"/><path d="M255 139v63"/><path d="M317 231h65"/>
-</g>
-<g fill="none" stroke="#146e6b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-<path d="M51 62h32v24H51ZM51 69h32M56 65h1M61 65h1"/>
-<rect x="434" y="59" width="18" height="30" rx="3"/><path d="M441 85h4"/>
-<path d="M208 225h22m-22 7h22m-22 7h22"/>
-<path d="M401 224l-7 7 7 7m12-14 7 7-7 7m-4-16-4 18"/>
-</g>
-<g text-anchor="middle" font-family="Inter, Arial, sans-serif" fill="#17374e" font-weight="700" font-size="15">
-<text x="67" y="113">Web portals</text><text x="443" y="113">Mobile apps</text>
-<text x="255" y="79" fill="white" font-size="27">.NET</text>
-<text x="255" y="108" fill="#aeebe1" font-size="16">API layer</text>
-<text x="268" y="237">Queue</text><text x="459" y="227" font-size="14">Job</text><text x="459" y="244" font-size="14">worker</text>
-<g fill="#395a70" font-size="13.5" font-weight="400">
-<text x="153" y="74">HTTPS</text><text x="355" y="74">HTTPS</text><text x="243" y="177" text-anchor="end">Enqueue task</text><text x="351" y="218">Dequeue</text>
-</g></g>
-<path d="M355 88" fill="none" stroke="#87a7b0" stroke-dasharray="3 4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 432" role="img" aria-labelledby="title desc">
+  <title id="title">Distributed .NET architecture for order status updates</title>
+  <desc id="desc">The gateway validates JWTs for web and mobile clients, or partner API keys and mutual TLS. Client requests pass through a backend for frontend. The Orders API authorises each request, reads through a Redis cache and stores changes with outbox events in SQL Server. A relay publishes to RabbitMQ. A MassTransit consumer invalidates the cache and pushes status updates through SignalR. OpenTelemetry collects redacted logs for Elasticsearch and Kibana.</desc>
+  <defs>
+    <marker id="sync" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#3d6077"/></marker>
+    <marker id="async" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#04766c"/></marker>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".85" fill="#dbe6ea"/></pattern>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#14364d;font-size:17px;font-weight:700;text-anchor:middle}
+      .sub{font-size:15px;font-weight:400;fill:#37556a}
+      .label{font-size:14px;fill:#385b70}
+      .box{fill:#fff;stroke:#94b0bf;stroke-width:1.25}
+      .core .box{fill:#12354b;stroke:#12354b}
+      .core text{fill:#fff}
+      .core .sub{fill:#d0e7ed}
+      .event .box{fill:#e8f6f3;stroke:#66a99f}
+      .event text{fill:#0c534e}
+      .broker .box{fill:#07665e;stroke:#07665e}
+      .broker text{fill:white}
+      .glyph{fill:none;stroke:#146f70;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .core .glyph,.broker .glyph{stroke:#8aead9}
+      .link{stroke:#3d6077;stroke-width:1.9;fill:none;stroke-linejoin:round;marker-end:url(#sync)}
+      .bus{stroke:#04766c;stroke-dasharray:5 3.5;marker-end:url(#async)}
+      #read:target~.flow>:not(.read),#write:target~.flow>:not(.write),#deliver:target~.flow>:not(.deliver){opacity:.19}
+      @media (max-width:430px){
+        .flow .glyph{display:none}
+        .flow text:not(.sub):not(.label){font-size:19px;transform:translateX(-13.5px)}
+        .flow .sub{font-size:16px}
+        .flow .label{font-size:15px}
+      }
+    </style>
+  </defs>
+  <rect width="560" height="432" fill="white"/>
+  <rect width="560" height="384" fill="url(#dots)"/>
+  <g id="read"/><g id="write"/><g id="deliver"/>
+  <g class="flow">
+    <g class="read write">
+      <path class="link" d="M166 37H196"/>
+      <path class="link" d="M394 37H364"/>
+      <path class="link" d="M236 69V88H85V104"/>
+      <path class="link" d="M280 69V104"/>
+      <text class="label" x="347" y="92">Partner route</text>
+      <path class="link" d="M166 139H196"/>
+    </g>
+    <path class="link read" d="M361 139H391"/>
+    <g class="read write">
+      <path class="link" d="M280 171V206"/>
+      <text class="label" x="208" y="194">Read / commit</text>
+    </g>
+    <path class="link deliver" d="M199 241H169"/>
+    <g class="deliver">
+      <path class="link bus" d="M85 273V308"/>
+      <text class="label" x="170" y="296" style="fill:#096b65">OrderUpdated</text>
+      <path class="link bus" d="M166 343H196"/>
+      <path class="link bus" d="M361 343H377V241H391"/>
+      <path class="link" d="M475 209V174"/>
+      <text class="label" x="425" y="194">Evict</text>
+      <path class="link" d="M475 273V308"/>
+      <text class="label" x="425" y="296">Push</text>
+    </g>
+    <g class="read write" transform="translate(4 5)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(9 13)"><rect x="0" y="1" width="17" height="12" rx="1.8"/><path d="M3 17h7m-3-4v4"/><rect x="13" y="6" width="8" height="13" rx="1.5" fill="white"/></g>
+      <text x="96" y="29">Web &amp; mobile</text>
+      <text class="sub" x="81" y="50">JWT access token</text>
+    </g>
+    <g class="read write core" transform="translate(199 5)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(15 12)"><path d="M10 0 19 4V9Q19 16 10 21Q1 16 1 9V4Z M6 10l3 3 5-6"/></g>
+      <text x="95" y="29">API gateway</text>
+      <text class="sub" x="81" y="50">Auth &amp; rate limits</text>
+    </g>
+    <g class="read write" transform="translate(394 5)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(14 13)"><circle cx="6" cy="13" r="5"/><path d="M9.5 9.5 19 0m-4 4 3 3m-6 0 2 2"/></g>
+      <text x="94" y="29">Partner apps</text>
+      <text class="sub" x="81" y="50">API key + mTLS</text>
+    </g>
+    <g class="read write" transform="translate(4 107)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(21 13)"><path d="m1 5 9-4 9 4-9 4zM1 10l9 4 9-4M1 15l9 4 9-4"/></g>
+      <text x="95" y="29">Client BFF</text>
+      <text class="sub" x="81" y="50">Tailored responses</text>
+    </g>
+    <g class="read write core" transform="translate(199 107)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(12 13)"><path d="m6 4-5 6 5 6m10-12 5 6-5 6M13 1 9 19"/></g>
+      <text x="94" y="29">Orders API</text>
+      <text class="sub" x="81" y="50">.NET · authorisation</text>
+    </g>
+    <g class="read deliver" transform="translate(394 107)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(15 13)"><path d="M12 0 3 11h7l-2 9 10-12h-8z"/></g>
+      <text x="94" y="29">Redis cache</text>
+      <text class="sub" x="81" y="50">Order status · TTL</text>
+    </g>
+    <g class="read write deliver" transform="translate(199 209)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(15 12)"><ellipse cx="10" cy="4" rx="9" ry="3.5"/><path d="M1 4v13C1 22 19 22 19 17V4M1 10C1 15 19 15 19 10"/></g>
+      <text x="95" y="29">SQL Server</text>
+      <text class="sub" x="81" y="50">Order + outbox</text>
+    </g>
+    <g class="deliver event" transform="translate(4 209)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(12 13)"><path d="M1 9V19H19V9M10 13V0m-5 5 5-5 5 5"/></g>
+      <text x="94" y="29">Outbox relay</text>
+      <text class="sub" x="81" y="50">Committed events</text>
+    </g>
+    <g class="deliver broker" transform="translate(4 311)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(14 13)"><circle cx="3" cy="10" r="2.6"/><circle cx="17" cy="3" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M6 10h4m4-7h-4v14h4"/></g>
+      <text x="95" y="29">RabbitMQ</text>
+      <text class="sub" x="81" y="50">Topic exchange</text>
+    </g>
+    <g class="deliver event" transform="translate(199 311)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(11 13)"><path d="M0 3h15M0 10h20M0 17h15"/></g>
+      <text x="95" y="29">Status queue</text>
+      <text class="sub" x="81" y="50">Retries · dead letter</text>
+    </g>
+    <g class="deliver event" transform="translate(394 209)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(13 13)"><path d="M18 7a8.5 8.5 0 0 0-16-1M2 13a8.5 8.5 0 0 0 16 1M18 1v6h-6M2 19v-6h6"/></g>
+      <text x="95" y="29">MassTransit</text>
+      <text class="sub" x="81" y="50">Event consumer</text>
+    </g>
+    <g class="deliver" transform="translate(394 311)">
+      <rect class="box" width="162" height="64" rx="8"/>
+      <g class="glyph" transform="translate(23 13)"><circle cx="10" cy="10" r="2"/><path d="M6 5Q2 10 6 15M14 5Q18 10 14 15M3 2Q-4 10 3 18M17 2Q24 10 17 18"/></g>
+      <text x="95" y="29">SignalR</text>
+      <text class="sub" x="81" y="50">Live client updates</text>
+    </g>
+  </g>
+  <rect x="4" y="391" width="552" height="40" fill="#eef4f7" rx="7"/>
+  <path class="glyph" d="M16 411h6l4-9 6 18 4-9h6"/>
+  <text x="99" y="416" style="font-size:15px">Service logs</text>
+  <g style="font-size:15px">
+    <text x="228" y="416" style="font-size:15px">OpenTelemetry</text>
+    <text x="385" y="416" style="font-size:15px">Elasticsearch</text>
+    <text x="512" y="416" style="font-size:15px">Kibana</text>
+  </g>
+  <path class="link" d="M149 411h16"/><path class="link" d="M293 411h28"/><path class="link" d="M443 411h27"/>
 </svg>

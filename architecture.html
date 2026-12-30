@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed .NET architecture | Vasim Sunni</title>
+<meta name="description" content="Trace order status across a .NET API gateway, a backend for frontend, Redis, SQL Server and RabbitMQ. A reference architecture by Vasim Sunni.">
+<link rel="canonical" href="https://vasimsunni.github.io/cv/architecture.html">
+<link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="architecture.css">
+<script defer src="architecture.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to architecture</a>
+<header><div class="wrap bar">
+<a class="brand" href="./"><img src="assets/mark.svg?v=2" width="34" height="34" alt="">Vasim Sunni</a>
+<a class="return" href="./"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to CV</a>
+</div></header>
+<main class="wrap" id="main">
+<p class="label">Reference architecture</p>
+<h1>Distributed .NET architecture</h1>
+<p class="overview">Follow an order from an authenticated request to a live status update.</p>
+<nav aria-label="Highlight a path through the diagram" class="routes">
+<a href="#all" aria-current="true">Full system</a>
+<a href="#read">Status lookup</a>
+<a href="#write">Order update</a>
+<a href="#deliver">Event delivery</a>
+</nav>
+<div class="walkthrough">
+<figure>
+<a class="system-map" href="assets/services.svg?v=3" target="_blank" rel="noopener" aria-label="Open full-size architecture diagram">
+<img width="560" height="432" src="assets/services.svg?v=3" alt="Web and mobile clients use JWT access tokens and a backend for frontend (BFF). Partners use API keys and mutual TLS. A YARP gateway routes requests to the .NET Orders API, which checks access, reads from Redis and commits changes to SQL Server. A transactional outbox feeds RabbitMQ. A MassTransit consumer invalidates the cache and pushes SignalR updates. OpenTelemetry sends redacted logs to Elasticsearch for analysis in Kibana.">
+</a>
+<figcaption><span class="line-key">Request or action</span><span class="line-key event-key">Event</span><a href="assets/services.svg?v=3" target="_blank" rel="noopener">Full size <svg aria-hidden="true" class="icon ext" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></figcaption>
+</figure>
+<div class="notes" aria-live="polite" aria-atomic="true">
+<article data-path="all">
+<h2>Two routes to one service</h2>
+<h3>Web and mobile</h3>
+<p>Clients sign in through OpenID Connect and send a JWT access token over HTTPS. The YARP API gateway validates the signature, issuer, audience and expiry. A backend for frontend (BFF) adapts responses to each client.</p>
+<h3>Partner integrations</h3>
+<p>The gateway verifies the API key and mutual TLS certificate against the same partner identity, applies a rate limit and routes the request directly to the Orders API. The service checks permissions and order ownership on both routes.</p>
+<h3>Operational visibility</h3>
+<p>A trace ID links requests and messages. Services exclude credentials and sensitive fields before OpenTelemetry exports logs to Elasticsearch. Engineers can follow the same operation in Kibana.</p>
+</article>
+<article data-path="read">
+<h2>Where does the status come from?</h2>
+<h3>Authorise before reading</h3>
+<p>The Orders API checks the caller’s scope and access to the order before looking up its status. Each Redis key includes the tenant and order ID so cached results stay isolated.</p>
+<h3>Use a cache-aside read</h3>
+<p>On a hit, the API returns the cached status. On a miss, it reads SQL Server, caches the result with a short expiry and returns it. If Redis is unavailable, the API can still read the database.</p>
+<h3>Choose the right consistency</h3>
+<p>Event delivery can lag behind a write. The update response includes the committed status and version. A client that needs the latest confirmed state can request a direct database read.</p>
+</article>
+<article data-path="write">
+<h2>How does an update survive a broker outage?</h2>
+<h3>Validate the transition</h3>
+<p>The Orders API checks whether the caller may change this order and whether the requested transition is valid. A version check prevents one request from overwriting a more recent update.</p>
+<h3>Commit once</h3>
+<p>One SQL Server transaction saves the new status and an <code>OrderUpdated</code> event in an outbox table. If the transaction rolls back, neither change survives.</p>
+<h3>Return the saved state</h3>
+<p>The API can respond as soon as the transaction commits. If RabbitMQ is offline, the event remains in the outbox until the relay can publish it. The client does not have to wait for the notification.</p>
+</article>
+<article data-path="deliver">
+<h2>How do clients learn about a change?</h2>
+<h3>Route committed events</h3>
+<p>The relay reads committed outbox rows and publishes each event to a RabbitMQ topic exchange. It marks a row as sent only after broker confirmation and a routing check. A retry can deliver the same event twice.</p>
+<h3>Handle retries and duplicates</h3>
+<p>A MassTransit consumer evicts the Redis entry and sends the order ID and version to authorised SignalR subscribers. Repeated eviction is safe. Clients ignore duplicate or older versions and refresh on reconnect.</p>
+<h3>Isolate persistent failures</h3>
+<p>The consumer acknowledges successful processing. Transient failures get bounded retries. After the last attempt, failed messages move to a dead-letter queue for investigation and replay.</p>
+</article>
+</div>
+</div>
+<a class="more" href="./#architecture">View software architecture case studies <svg aria-hidden="true" class="icon arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+</main>
+</body>
+</html>

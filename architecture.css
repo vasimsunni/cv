@@ -1,0 +1,43 @@
+.wrap{width:min(1280px,90%)}
+main{padding:42px 0}
+h1{font-size:clamp(30px,3.6vw,48px);line-height:1.15;letter-spacing:-.05em;margin:0 0 10px}
+.return,.more{display:inline-flex;align-items:center;gap:7px;color:var(--teal);font-weight:700;font-size:14px}
+.return:hover,.more:hover{text-decoration:underline}
+.routes{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0 34px;border-bottom:1px solid var(--rule);font-size:15px}
+.routes a{text-align:center;padding:11px 4px;border-bottom:3px solid transparent;color:var(--copy)}
+.routes a:hover,.routes [aria-current]{color:var(--teal);border-color:var(--teal)}
+.routes [aria-current]{font-weight:700}
+.walkthrough{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(335px,1fr);gap:5%;align-items:start}
+.notes{font-size:15px;line-height:1.57}
+.notes article+article{margin-top:30px}
+.notes article[hidden]+article{margin-top:0}
+.notes h2{font-size:clamp(23px,2vw,29px);margin:0 0 21px}
+.notes h3{font-size:16px;margin:20px 0 5px;letter-spacing:-.015em}
+code{font-size:.95em}
+.system-map img{width:100%}
+figcaption{justify-content:flex-start;gap:16px;flex-wrap:wrap;padding-inline:4px}
+.line-key{display:inline-flex;align-items:center;gap:6px}
+.line-key::before{content:"";width:24px;border-top:2px solid #3d6077}
+.event-key::before{border-top:2px dashed #04766c}
+figcaption a{margin-left:auto}
+.more{border-top:1px solid var(--rule);margin-top:38px;padding-top:20px;width:100%}
+@media(max-width:900px){
+  main.wrap{max-width:710px;padding-top:28px}
+  .walkthrough{grid-template-columns:minmax(0,1fr);gap:28px}
+  .routes{margin:18px 0 23px;font-size:14px}
+}
+@media(max-width:560px){
+  .routes{grid-template-columns:1fr 1fr;gap:4px}
+  .routes a{padding:10px 0}
+  .routes [aria-current]{background:var(--wash)}
+  .overview{font-size:15px}
+  figcaption{font-size:12px;gap:6px 10px}
+  .line-key::before{width:15px}
+  .return,.more{font-size:13px}
+}
+@media print{
+  .routes,.more{display:none}
+  .walkthrough{display:block}
+  .notes article[hidden]{display:block}
+  .notes article{break-inside:avoid;margin-top:25px}
+}

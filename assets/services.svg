@@ -1,143 +1,174 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 432" role="img" aria-labelledby="title desc">
-  <title id="title">Distributed .NET architecture for order status updates</title>
-  <desc id="desc">The gateway validates JWTs for web and mobile clients, or partner API keys and mutual TLS. Client requests pass through a backend for frontend. The Orders API authorises each request, reads through a Redis cache and stores changes with outbox events in SQL Server. A relay publishes to RabbitMQ. A MassTransit consumer invalidates the cache and pushes status updates through SignalR. OpenTelemetry collects redacted logs for Elasticsearch and Kibana.</desc>
-  <defs>
-    <marker id="sync" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#3d6077"/></marker>
-    <marker id="async" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="#04766c"/></marker>
-    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".85" fill="#dbe6ea"/></pattern>
-    <style>
-      text{font-family:Arial,sans-serif;fill:#14364d;font-size:17px;font-weight:700;text-anchor:middle}
-      .sub{font-size:15px;font-weight:400;fill:#37556a}
-      .label{font-size:14px;fill:#385b70}
-      .box{fill:#fff;stroke:#94b0bf;stroke-width:1.25}
-      .core .box{fill:#12354b;stroke:#12354b}
-      .core text{fill:#fff}
-      .core .sub{fill:#d0e7ed}
-      .event .box{fill:#e8f6f3;stroke:#66a99f}
-      .event text{fill:#0c534e}
-      .broker .box{fill:#07665e;stroke:#07665e}
-      .broker text{fill:white}
-      .glyph{fill:none;stroke:#146f70;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-      .core .glyph,.broker .glyph{stroke:#8aead9}
-      .link{stroke:#3d6077;stroke-width:1.9;fill:none;stroke-linejoin:round;marker-end:url(#sync)}
-      .bus{stroke:#04766c;stroke-dasharray:5 3.5;marker-end:url(#async)}
-      #read:target~.flow>:not(.read),#write:target~.flow>:not(.write),#deliver:target~.flow>:not(.deliver){opacity:.19}
-      @media (max-width:430px){
-        .flow .glyph{display:none}
-        .flow text:not(.sub):not(.label){font-size:19px;transform:translateX(-13.5px)}
-        .flow .sub{font-size:16px}
-        .flow .label{font-size:15px}
-      }
-    </style>
-  </defs>
-  <rect width="560" height="432" fill="white"/>
-  <rect width="560" height="384" fill="url(#dots)"/>
-  <g id="read"/><g id="write"/><g id="deliver"/>
-  <g class="flow">
-    <g class="read write">
-      <path class="link" d="M166 37H196"/>
-      <path class="link" d="M394 37H364"/>
-      <path class="link" d="M236 69V88H85V104"/>
-      <path class="link" d="M280 69V104"/>
-      <text class="label" x="347" y="92">Partner route</text>
-      <path class="link" d="M166 139H196"/>
-    </g>
-    <path class="link read" d="M361 139H391"/>
-    <g class="read write">
-      <path class="link" d="M280 171V206"/>
-      <text class="label" x="208" y="194">Read / commit</text>
-    </g>
-    <path class="link deliver" d="M199 241H169"/>
-    <g class="deliver">
-      <path class="link bus" d="M85 273V308"/>
-      <text class="label" x="170" y="296" style="fill:#096b65">OrderUpdated</text>
-      <path class="link bus" d="M166 343H196"/>
-      <path class="link bus" d="M361 343H377V241H391"/>
-      <path class="link" d="M475 209V174"/>
-      <text class="label" x="425" y="194">Evict</text>
-      <path class="link" d="M475 273V308"/>
-      <text class="label" x="425" y="296">Push</text>
-    </g>
-    <g class="read write" transform="translate(4 5)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(9 13)"><rect x="0" y="1" width="17" height="12" rx="1.8"/><path d="M3 17h7m-3-4v4"/><rect x="13" y="6" width="8" height="13" rx="1.5" fill="white"/></g>
-      <text x="96" y="29">Web &amp; mobile</text>
-      <text class="sub" x="81" y="50">JWT access token</text>
-    </g>
-    <g class="read write core" transform="translate(199 5)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(15 12)"><path d="M10 0 19 4V9Q19 16 10 21Q1 16 1 9V4Z M6 10l3 3 5-6"/></g>
-      <text x="95" y="29">API gateway</text>
-      <text class="sub" x="81" y="50">Auth &amp; rate limits</text>
-    </g>
-    <g class="read write" transform="translate(394 5)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(14 13)"><circle cx="6" cy="13" r="5"/><path d="M9.5 9.5 19 0m-4 4 3 3m-6 0 2 2"/></g>
-      <text x="94" y="29">Partner apps</text>
-      <text class="sub" x="81" y="50">API key + mTLS</text>
-    </g>
-    <g class="read write" transform="translate(4 107)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(21 13)"><path d="m1 5 9-4 9 4-9 4zM1 10l9 4 9-4M1 15l9 4 9-4"/></g>
-      <text x="95" y="29">Client BFF</text>
-      <text class="sub" x="81" y="50">Tailored responses</text>
-    </g>
-    <g class="read write core" transform="translate(199 107)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(12 13)"><path d="m6 4-5 6 5 6m10-12 5 6-5 6M13 1 9 19"/></g>
-      <text x="94" y="29">Orders API</text>
-      <text class="sub" x="81" y="50">.NET · authorisation</text>
-    </g>
-    <g class="read deliver" transform="translate(394 107)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(15 13)"><path d="M12 0 3 11h7l-2 9 10-12h-8z"/></g>
-      <text x="94" y="29">Redis cache</text>
-      <text class="sub" x="81" y="50">Order status · TTL</text>
-    </g>
-    <g class="read write deliver" transform="translate(199 209)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(15 12)"><ellipse cx="10" cy="4" rx="9" ry="3.5"/><path d="M1 4v13C1 22 19 22 19 17V4M1 10C1 15 19 15 19 10"/></g>
-      <text x="95" y="29">SQL Server</text>
-      <text class="sub" x="81" y="50">Order + outbox</text>
-    </g>
-    <g class="deliver event" transform="translate(4 209)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(12 13)"><path d="M1 9V19H19V9M10 13V0m-5 5 5-5 5 5"/></g>
-      <text x="94" y="29">Outbox relay</text>
-      <text class="sub" x="81" y="50">Committed events</text>
-    </g>
-    <g class="deliver broker" transform="translate(4 311)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(14 13)"><circle cx="3" cy="10" r="2.6"/><circle cx="17" cy="3" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M6 10h4m4-7h-4v14h4"/></g>
-      <text x="95" y="29">RabbitMQ</text>
-      <text class="sub" x="81" y="50">Topic exchange</text>
-    </g>
-    <g class="deliver event" transform="translate(199 311)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(11 13)"><path d="M0 3h15M0 10h20M0 17h15"/></g>
-      <text x="95" y="29">Status queue</text>
-      <text class="sub" x="81" y="50">Retries · dead letter</text>
-    </g>
-    <g class="deliver event" transform="translate(394 209)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(13 13)"><path d="M18 7a8.5 8.5 0 0 0-16-1M2 13a8.5 8.5 0 0 0 16 1M18 1v6h-6M2 19v-6h6"/></g>
-      <text x="95" y="29">MassTransit</text>
-      <text class="sub" x="81" y="50">Event consumer</text>
-    </g>
-    <g class="deliver" transform="translate(394 311)">
-      <rect class="box" width="162" height="64" rx="8"/>
-      <g class="glyph" transform="translate(23 13)"><circle cx="10" cy="10" r="2"/><path d="M6 5Q2 10 6 15M14 5Q18 10 14 15M3 2Q-4 10 3 18M17 2Q24 10 17 18"/></g>
-      <text x="95" y="29">SignalR</text>
-      <text class="sub" x="81" y="50">Live client updates</text>
-    </g>
-  </g>
-  <rect x="4" y="391" width="552" height="40" fill="#eef4f7" rx="7"/>
-  <path class="glyph" d="M16 411h6l4-9 6 18 4-9h6"/>
-  <text x="99" y="416" style="font-size:15px">Service logs</text>
-  <g style="font-size:15px">
-    <text x="228" y="416" style="font-size:15px">OpenTelemetry</text>
-    <text x="385" y="416" style="font-size:15px">Elasticsearch</text>
-    <text x="512" y="416" style="font-size:15px">Kibana</text>
-  </g>
-  <path class="link" d="M149 411h16"/><path class="link" d="M293 411h28"/><path class="link" d="M443 411h27"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 844" role="img" aria-labelledby="t d">
+<title id="t">Distributed .NET architecture with service-owned data and RabbitMQ</title>
+<desc id="d">Web and mobile clients use a JWT and a BFF. Partners use API keys and mutual TLS. The gateway routes authorised requests to ASP.NET Core services. Account manages users and profiles. Portfolio manages orders and displays positions, cash movements and share history. Each has a private database and a Redis cache. The Transactions service commits a ledger entry and an outbox event together. RabbitMQ routes TransactionPosted to separate Account, Portfolio, Notification and Monitoring queues. Every service owns its database.</desc>
+<defs>
+<marker id="a0" viewBox="0 0 10 10" orient="auto-start-reverse" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12"><path d="M0 0 10 5 0 10Z" fill="#456678"/></marker>
+<marker id="a1" viewBox="0 0 10 10" orient="auto-start-reverse" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12"><path d="M0 0 10 5 0 10Z" fill="#076b61"/></marker>
+</defs>
+<style>
+text{font-family:Arial,sans-serif}
+#access:target ~ .flow > :not(.access){opacity:.18}
+#read:target ~ .flow > :not(.read){opacity:.18}
+#write:target ~ .flow > :not(.write){opacity:.18}
+#deliver:target ~ .flow > :not(.deliver){opacity:.18}
+#recover:target ~ .flow > :not(.recover){opacity:.18}
+#recover:target ~ .flow .publish{opacity:.18}
+#recover:target ~ .flow > .retry rect{stroke:#ae690f;fill:#fff5df}
+#recover:target ~ .flow > .retry text{fill:#75400d}
+#recover:target ~ .flow > .retry path[marker-end]{stroke:#ae690f}
+@media(max-width:500px){
+  .decor{display:none}
+  .heading{transform:translateX(-20px);font-size:32px}
+  .sub{font-size:26px}
+  .store{font-size:23px}
+  .badge{font-size:25px}
+}
+</style>
+<rect width="960" height="844" fill="#fff"/>
+<g id="access"/><g id="read"/><g id="write"/><g id="deliver"/><g id="recover"/>
+<g class="flow">
+<g class="access read write">
+<rect x="6" y="4" width="292" height="80" rx="12" fill="#fff" stroke="#9db6c3" stroke-width="2"/>
+<g class="decor" transform="translate(26 16) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><rect x="1" y="3" width="21" height="16" rx="2"/><path d="M4 24h10M10 19v5"/><rect x="17" y="10" width="10" height="16" fill="#fff" rx="2"/></g>
+<text class="heading" x="172" y="38" text-anchor="middle" fill="#12344b" font-size="27" font-weight="700">Web &amp; mobile</text>
+<text class="sub" x="152" y="68" text-anchor="middle" fill="#354f61" font-size="23" font-weight="400">JWT over HTTPS</text>
+<rect x="334" y="4" width="292" height="80" rx="12" fill="#12344b" stroke="#12344b" stroke-width="2"/>
+<g class="decor" transform="translate(354 16) scale(1)" fill="none" stroke="#a7efe0" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 1 26 6v7Q26 21 14 27 2 21 2 13V6Z M8 13l4 4 8-9"/></g>
+<text class="heading" x="500" y="38" text-anchor="middle" fill="white" font-size="27" font-weight="700">API gateway</text>
+<text class="sub" x="480" y="68" text-anchor="middle" fill="#d8eaf1" font-size="23" font-weight="400">YARP · rate limits</text>
+<rect x="662" y="4" width="292" height="80" rx="12" fill="#fff" stroke="#9db6c3" stroke-width="2"/>
+<g class="decor" transform="translate(682 16) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="8" cy="19" r="6.6"/><path d="M12.8 14.2 25 2m-5 5 5 5m-9-1 3 3"/></g>
+<text class="heading" x="828" y="38" text-anchor="middle" fill="#12344b" font-size="27" font-weight="700">Partner apps</text>
+<text class="sub" x="808" y="68" text-anchor="middle" fill="#354f61" font-size="23" font-weight="400">API key + mTLS</text>
+<path d="M298 44H331" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+<path d="M662 44H629" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+<rect x="144" y="119" width="332" height="80" rx="12" fill="#fff" stroke="#9db6c3" stroke-width="2"/>
+<g class="decor" transform="translate(164 131) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="m2 7 12-5 12 5-12 5zM2 14l12 5 12-5M2 21l12 5 12-5"/></g>
+<text class="heading" x="330" y="153" text-anchor="middle" fill="#12344b" font-size="27" font-weight="700">Client BFF</text>
+<text class="sub" x="310" y="183" text-anchor="middle" fill="#354f61" font-size="23" font-weight="400">Web &amp; mobile views</text>
+<path d="M417 84V101H310V116" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+<path d="M543 84V101H650V248" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round"/>
+<text class="sub" x="789" y="153" text-anchor="middle" fill="#12344b" font-size="26" font-weight="700">Partner API</text>
+<text class="sub" x="789" y="183" text-anchor="middle" fill="#354f61" font-size="23" font-weight="400">Direct route</text>
+<path d="M310 199V248H650" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round"/>
+<text class="store" x="480" y="232" text-anchor="middle" fill="#354f61" font-size="22" font-weight="700">ASP.NET Core · REST</text>
+<circle cx="310" cy="248" r="5" fill="#456678"/>
+<circle cx="650" cy="248" r="5" fill="#456678"/>
+</g>
+<g class="access read">
+<path d="M310 248H152V281" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+<path d="M650 248H808V281" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+</g>
+<g class="access write">
+<path d="M480 248V281" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+</g>
+<g class="access read deliver">
+<rect x="6" y="284" width="292" height="222" rx="13" fill="#f1f6f8" stroke="#b9d0da" stroke-width="2"/>
+<rect x="7" y="285" width="290" height="108" rx="12" fill="#12344b" stroke="none" stroke-width="2"/>
+<rect x="7" y="355" width="290" height="38" rx="0" fill="#12344b" stroke="none" stroke-width="2"/>
+<g class="decor" transform="translate(27 298) scale(1)" fill="none" stroke="#a7efe0" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="5.4"/><path d="M2 25v-2c0-9 18-9 18 0v2M20 11h7m-3.5-3.5v7"/></g>
+<text class="heading" x="172" y="319" text-anchor="middle" fill="white" font-size="28" font-weight="700">Account</text>
+<text class="sub" x="152" y="349" text-anchor="middle" fill="#deedf4" font-size="23" font-weight="400">User management</text>
+<text class="sub" x="152" y="377" text-anchor="middle" fill="#deedf4" font-size="23" font-weight="400">Profiles &amp; permissions</text>
+<g transform="translate(0 28)"><path d="M90 367v31" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)" marker-start="url(#a0)"/>
+<path d="M230 367v31" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)" marker-start="url(#a0)"/>
+<rect x="15" y="402" width="148" height="65" rx="8" fill="#fff" stroke="#9db6c3" stroke-width="2"/>
+<rect x="172" y="402" width="117" height="65" rx="8" fill="#e1f6f1" stroke="#75b7ab" stroke-width="2"/>
+<text class="store" x="89" y="429" text-anchor="middle" fill="#12344b" font-size="21" font-weight="700">SQL Server</text>
+<text class="store" x="89" y="454" text-anchor="middle" fill="#354f61" font-size="20" font-weight="400">Private DB</text>
+<text class="badge" x="230" y="429" text-anchor="middle" fill="#076b61" font-size="23" font-weight="700">Redis</text>
+<text class="store" x="230" y="454" text-anchor="middle" fill="#076b61" font-size="20" font-weight="400">Cache</text>
+</g>
+</g>
+<g class="access write deliver">
+<rect x="334" y="284" width="292" height="222" rx="13" fill="#f1f6f8" stroke="#b9d0da" stroke-width="2"/>
+<rect x="335" y="285" width="290" height="108" rx="12" fill="#12344b" stroke="none" stroke-width="2"/>
+<rect x="335" y="355" width="290" height="38" rx="0" fill="#12344b" stroke="none" stroke-width="2"/>
+<g class="decor" transform="translate(355 298) scale(1)" fill="none" stroke="#a7efe0" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M2 8h24l-6-6m6 18H2l6 6"/></g>
+<text class="heading" x="500" y="319" text-anchor="middle" fill="white" font-size="28" font-weight="700">Transactions</text>
+<text class="sub" x="480" y="349" text-anchor="middle" fill="#deedf4" font-size="23" font-weight="400">Cash &amp; share postings</text>
+<text class="sub" x="480" y="377" text-anchor="middle" fill="#deedf4" font-size="23" font-weight="400">Reversals &amp; audit trail</text>
+<g transform="translate(0 28)"><path d="M480 367v31" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)" marker-start="url(#a0)"/>
+<rect x="344" y="402" width="272" height="65" rx="8" fill="#fff" stroke="#9db6c3" stroke-width="2"/>
+<g class="decor" transform="translate(358 420) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="14" cy="6" rx="11" ry="4"/><path d="M3 6v16C3 28 25 28 25 22V6M3 14C3 20 25 20 25 14"/></g>
+<text class="heading" x="497" y="429" text-anchor="middle" fill="#12344b" font-size="23" font-weight="700">SQL Server</text>
+<text class="store" x="480" y="455" text-anchor="middle" fill="#354f61" font-size="21" font-weight="400">Ledger + outbox</text>
+</g>
+</g>
+<g class="access read deliver">
+<rect x="662" y="284" width="292" height="222" rx="13" fill="#f1f6f8" stroke="#b9d0da" stroke-width="2"/>
+<rect x="663" y="285" width="290" height="108" rx="12" fill="#12344b" stroke="none" stroke-width="2"/>
+<rect x="663" y="355" width="290" height="38" rx="0" fill="#12344b" stroke="none" stroke-width="2"/>
+<g class="decor" transform="translate(683 298) scale(1)" fill="none" stroke="#a7efe0" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M2 24V14h5v10zM11 24V9h5v15zM20 24V3h5v21z"/></g>
+<text class="heading" x="828" y="319" text-anchor="middle" fill="white" font-size="28" font-weight="700">Portfolio</text>
+<text class="sub" x="808" y="349" text-anchor="middle" fill="#deedf4" font-size="23" font-weight="400">Order management</text>
+<text class="sub" x="808" y="377" text-anchor="middle" fill="#deedf4" font-size="23" font-weight="400">Cash &amp; share activity</text>
+<g transform="translate(0 28)"><path d="M746 367v31" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)" marker-start="url(#a0)"/>
+<path d="M886 367v31" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)" marker-start="url(#a0)"/>
+<rect x="671" y="402" width="148" height="65" rx="8" fill="#fff" stroke="#9db6c3" stroke-width="2"/>
+<rect x="828" y="402" width="117" height="65" rx="8" fill="#e1f6f1" stroke="#75b7ab" stroke-width="2"/>
+<text class="store" x="745" y="429" text-anchor="middle" fill="#12344b" font-size="21" font-weight="700">PostgreSQL</text>
+<text class="store" x="745" y="454" text-anchor="middle" fill="#354f61" font-size="20" font-weight="400">Holdings</text>
+<text class="badge" x="886" y="429" text-anchor="middle" fill="#076b61" font-size="23" font-weight="700">Redis</text>
+<text class="store" x="886" y="454" text-anchor="middle" fill="#076b61" font-size="20" font-weight="400">Cache</text>
+</g>
+</g>
+</g>
+<g class="flow" transform="translate(0 28)">
+<g class="write deliver recover">
+<rect x="6" y="514" width="948" height="112" rx="13" fill="#e9f6f3" stroke="#8bc0b7" stroke-width="2"/>
+<g class="publish">
+<path d="M480 478V523" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+</g>
+<rect x="333" y="526" width="294" height="88" rx="10" fill="#076b61" stroke="#076b61" stroke-width="2"/>
+<g class="decor" transform="translate(358 539) scale(1)" fill="none" stroke="#a7efe0" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="4" cy="14" r="3.5"/><circle cx="24" cy="5" r="3.5"/><circle cx="24" cy="23" r="3.5"/><path d="M8 14h6m6-9h-6v18h6"/></g>
+<text class="heading" x="500" y="563" text-anchor="middle" fill="white" font-size="28" font-weight="700">RabbitMQ</text>
+<text class="sub" x="480" y="596" text-anchor="middle" fill="white" font-size="24" font-weight="700">TransactionPosted</text>
+</g>
+<g class="deliver">
+<rect x="21" y="526" width="262" height="40" rx="8" fill="white" stroke="#87baaf" stroke-width="2"/>
+<text class="badge" x="152" y="554" text-anchor="middle" fill="#076b61" font-size="23" font-weight="700">Account queue</text>
+<path d="M333 546H286" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+<path d="M152 526V481" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+</g>
+<g class="deliver recover retry">
+<rect x="21" y="574" width="262" height="40" rx="8" fill="white" stroke="#87baaf" stroke-width="2"/>
+<text class="badge" x="152" y="602" text-anchor="middle" fill="#076b61" font-size="23" font-weight="700">Notification queue</text>
+<path d="M333 594H286" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+<path d="M152 614V659" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+</g>
+<g class="deliver">
+<rect x="677" y="526" width="262" height="40" rx="8" fill="white" stroke="#87baaf" stroke-width="2"/>
+<text class="badge" x="808" y="554" text-anchor="middle" fill="#076b61" font-size="23" font-weight="700">Portfolio queue</text>
+<path d="M627 546H674" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+<path d="M808 526V481" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+</g>
+<g class="deliver">
+<rect x="677" y="574" width="262" height="40" rx="8" fill="white" stroke="#87baaf" stroke-width="2"/>
+<text class="badge" x="808" y="602" text-anchor="middle" fill="#076b61" font-size="23" font-weight="700">Monitoring queue</text>
+<path d="M627 594H674" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+<path d="M808 614V659" fill="none" stroke="#076b61" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5" marker-end="url(#a1)"/>
+</g>
+<g class="deliver recover retry">
+<rect x="6" y="662" width="460" height="82" rx="12" fill="#f1f6f8" stroke="#b3cbd3" stroke-width="2"/>
+<g class="decor" transform="translate(25 675) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21h22l-3-5v-6a8 8 0 0 0-16 0v6ZM11 25q3 4 6 0"/></g>
+<text class="heading" x="256" y="696" text-anchor="middle" fill="#12344b" font-size="26" font-weight="700">Notification · SignalR</text>
+<text class="sub" x="236" y="726" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Delivery history · MongoDB</text>
+</g>
+<g class="deliver">
+<rect x="494" y="662" width="460" height="82" rx="12" fill="#f1f6f8" stroke="#b3cbd3" stroke-width="2"/>
+<g class="decor" transform="translate(513 675) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="11" cy="11" r="9"/><path d="M18 18l8 8M5 11h3l2-4 3 8 2-4h2"/></g>
+<text class="heading" x="744" y="696" text-anchor="middle" fill="#12344b" font-size="26" font-weight="700">Transaction monitoring</text>
+<text class="sub" x="724" y="726" text-anchor="middle" fill="#354f61" font-size="22" font-weight="400">Review cases · PostgreSQL</text>
+</g>
+</g>
+<g transform="translate(0 28)"><rect x="6" y="762" width="948" height="50" rx="10" fill="#edf4f7" stroke="none" stroke-width="2"/>
+<g class="decor" transform="translate(21 772) scale(1)" fill="none" stroke="#076b61" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 14h6l5-11 6 22 5-11h6"/></g>
+<text x="150" y="795" text-anchor="middle" fill="#12344b" font-size="22" font-weight="700">Redacted logs</text>
+<path d="M242 787h52" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+<text class="badge" x="423" y="795" text-anchor="middle" fill="#12344b" font-size="23" font-weight="700">OpenTelemetry</text>
+<path d="M541 787h45" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+<text class="badge" x="694" y="795" text-anchor="middle" fill="#12344b" font-size="23" font-weight="700">Elasticsearch</text>
+<path d="M794 787h40" fill="none" stroke="#456678" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#a0)"/>
+<text class="badge" x="895" y="795" text-anchor="middle" fill="#12344b" font-size="23" font-weight="700">Kibana</text>
+</g></svg>

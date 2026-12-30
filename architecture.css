@@ -1,16 +1,18 @@
 .wrap{width:min(1280px,90%)}
-main{padding:42px 0}
+main{padding:32px 0}
 h1{font-size:clamp(30px,3.6vw,48px);line-height:1.15;letter-spacing:-.05em;margin:0 0 10px}
 .return,.more{display:inline-flex;align-items:center;gap:7px;color:var(--teal);font-weight:700;font-size:14px}
 .return:hover,.more:hover{text-decoration:underline}
-.routes{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0 34px;border-bottom:1px solid var(--rule);font-size:15px}
+.routes{display:none;grid-template-columns:repeat(6,1fr);margin:20px 0 26px;border-bottom:1px solid var(--rule);font-size:15px}
+.enhanced .routes{display:grid}
 .routes a{text-align:center;padding:11px 4px;border-bottom:3px solid transparent;color:var(--copy)}
 .routes a:hover,.routes [aria-current]{color:var(--teal);border-color:var(--teal)}
 .routes [aria-current]{font-weight:700}
-.walkthrough{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(335px,1fr);gap:5%;align-items:start}
-.notes{font-size:15px;line-height:1.57}
+.walkthrough{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(335px,1fr);gap:5%;align-items:start}
+.notes{font-size:15px;line-height:1.57;overflow-wrap:anywhere}
+main:not(.enhanced) .walkthrough{margin-top:28px}
 .notes article+article{margin-top:30px}
-.notes article[hidden]+article{margin-top:0}
+.enhanced .notes article{margin-top:0}
 .notes h2{font-size:clamp(23px,2vw,29px);margin:0 0 21px}
 .notes h3{font-size:16px;margin:20px 0 5px;letter-spacing:-.015em}
 code{font-size:.95em}
@@ -24,7 +26,7 @@ figcaption a{margin-left:auto}
 @media(max-width:900px){
   main.wrap{max-width:710px;padding-top:28px}
   .walkthrough{grid-template-columns:minmax(0,1fr);gap:28px}
-  .routes{margin:18px 0 23px;font-size:14px}
+  .routes{grid-template-columns:repeat(3,1fr);margin:18px 0 23px;font-size:14px}
 }
 @media(max-width:560px){
   .routes{grid-template-columns:1fr 1fr;gap:4px}
@@ -36,7 +38,7 @@ figcaption a{margin-left:auto}
   .return,.more{font-size:13px}
 }
 @media print{
-  .routes,.more{display:none}
+  .enhanced .routes,.more{display:none}
   .walkthrough{display:block}
   .notes article[hidden]{display:block}
   .notes article{break-inside:avoid;margin-top:25px}

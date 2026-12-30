@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Distributed .NET architecture | Vasim Sunni</title>
-<meta name="description" content="Trace order status across a .NET API gateway, a backend for frontend, Redis, SQL Server and RabbitMQ. A reference architecture by Vasim Sunni.">
+<meta name="description" content="Explore a distributed .NET reference architecture with independent databases, service-level Redis caches, transactional outboxes, RabbitMQ routing and failure recovery.">
 <link rel="canonical" href="https://vasimsunni.github.io/cv/architecture.html">
 <link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="architecture.css">
-<script defer src="architecture.js"></script>
+<link rel="stylesheet" href="architecture.css?v=2">
+<script defer src="architecture.js?v=2"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to architecture</a>
@@ -20,56 +20,76 @@
 <main class="wrap" id="main">
 <p class="label">Reference architecture</p>
 <h1>Distributed .NET architecture</h1>
-<p class="overview">Follow an order from an authenticated request to a live status update.</p>
-<nav aria-label="Highlight a path through the diagram" class="routes">
-<a href="#all" aria-current="true">Full system</a>
-<a href="#read">Status lookup</a>
-<a href="#write">Order update</a>
+<p class="overview">Follow a trade through selected services, from the ledger to portfolio holdings, customer alerts and transaction monitoring.</p>
+<nav aria-label="Architecture views" class="routes">
+<a href="#all">Service overview</a>
+<a href="#access">API access</a>
+<a href="#read">Cached reads</a>
+<a href="#write">Post a trade</a>
 <a href="#deliver">Event delivery</a>
+<a href="#recover">Recovery</a>
 </nav>
 <div class="walkthrough">
 <figure>
-<a class="system-map" href="assets/services.svg?v=3" target="_blank" rel="noopener" aria-label="Open full-size architecture diagram">
-<img width="560" height="432" src="assets/services.svg?v=3" alt="Web and mobile clients use JWT access tokens and a backend for frontend (BFF). Partners use API keys and mutual TLS. A YARP gateway routes requests to the .NET Orders API, which checks access, reads from Redis and commits changes to SQL Server. A transactional outbox feeds RabbitMQ. A MassTransit consumer invalidates the cache and pushes SignalR updates. OpenTelemetry sends redacted logs to Elasticsearch for analysis in Kibana.">
+<a class="system-map" href="assets/services.svg?v=4" target="_blank" rel="noopener" aria-label="Open full-size architecture diagram">
+<img width="960" height="844" src="assets/services.svg?v=4" alt="Web and mobile clients use a JWT and a BFF. Partners use API keys and mutual TLS. The gateway routes authorised requests to ASP.NET Core services. Account manages users and profiles. Portfolio manages orders and displays positions, cash movements and share history. Each has a private database and a Redis cache. The Transactions service commits a ledger entry and an outbox event together. RabbitMQ routes TransactionPosted to separate Account, Portfolio, Notification and Monitoring queues. Every service owns its database.">
 </a>
-<figcaption><span class="line-key">Request or action</span><span class="line-key event-key">Event</span><a href="assets/services.svg?v=3" target="_blank" rel="noopener">Full size <svg aria-hidden="true" class="icon ext" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></figcaption>
+<figcaption><span class="line-key">Direct flow</span><span class="line-key event-key">Event</span><a href="assets/services.svg?v=4" target="_blank" rel="noopener">Full size <svg aria-hidden="true" class="icon ext" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></figcaption>
 </figure>
 <div class="notes" aria-live="polite" aria-atomic="true">
 <article data-path="all">
-<h2>Two routes to one service</h2>
+<h2>Who owns each part of the system?</h2>
+<h3>Account management</h3>
+<p>Account manages user registration, profiles, roles and permissions. It also maintains a summary of recent account activity.</p>
+<h3>Portfolio management</h3>
+<p>Portfolio manages orders from submission to execution or cancellation. It presents holdings, cash movements and share transaction history in one view.</p>
+<h3>Transaction processing</h3>
+<p>The Transactions service records the financial effect of each execution in its own ledger. Portfolio builds its view from posted entries. Notification and Monitoring consume the same events independently.</p>
+</article>
+<article data-path="access">
+<h2>How do clients reach the services?</h2>
 <h3>Web and mobile</h3>
-<p>Clients sign in through OpenID Connect and send a JWT access token over HTTPS. The YARP API gateway validates the signature, issuer, audience and expiry. A backend for frontend (BFF) adapts responses to each client.</p>
-<h3>Partner integrations</h3>
-<p>The gateway verifies the API key and mutual TLS certificate against the same partner identity, applies a rate limit and routes the request directly to the Orders API. The service checks permissions and order ownership on both routes.</p>
-<h3>Operational visibility</h3>
-<p>A trace ID links requests and messages. Services exclude credentials and sensitive fields before OpenTelemetry exports logs to Elasticsearch. Engineers can follow the same operation in Kibana.</p>
+<p>After OpenID Connect sign-in, clients send a JWT access token over HTTPS. The YARP gateway checks its signature, issuer, audience and expiry. A backend for frontend (BFF) combines service responses for each screen.</p>
+<h3>Partner applications</h3>
+<p>The gateway checks that the API key and mutual TLS certificate belong to the same partner. It applies rate limits and routes permitted API calls directly to the relevant service.</p>
+<h3>Service authorisation</h3>
+<p>Each service verifies the caller’s permissions and access to the requested account. A partner allowed to view holdings may still lack permission to submit an order.</p>
 </article>
 <article data-path="read">
-<h2>Where does the status come from?</h2>
-<h3>Authorise before reading</h3>
-<p>The Orders API checks the caller’s scope and access to the order before looking up its status. Each Redis key includes the tenant and order ID so cached results stay isolated.</p>
-<h3>Use a cache-aside read</h3>
-<p>On a hit, the API returns the cached status. On a miss, it reads SQL Server, caches the result with a short expiry and returns it. If Redis is unavailable, the API can still read the database.</p>
-<h3>Choose the right consistency</h3>
-<p>Event delivery can lag behind a write. The update response includes the committed status and version. A client that needs the latest confirmed state can request a direct database read.</p>
+<h2>What happens when a portfolio opens?</h2>
+<h3>One screen, two owners</h3>
+<p>The BFF requests the account summary and portfolio holdings in parallel. Each service checks access before consulting its own Redis cache.</p>
+<h3>Cache-aside reads</h3>
+<p>Each service scopes keys by tenant and account. On a cache miss it reads its own database, returns the result and caches it with a short expiry. If Redis is unavailable, the service can read the database directly.</p>
+<h3>Freshness after a change</h3>
+<p>Each service invalidates its cache after committing an update. Holdings can lag behind the ledger while events are in flight, so the portfolio includes an as-of time. Cached balances never authorise a transaction.</p>
 </article>
 <article data-path="write">
-<h2>How does an update survive a broker outage?</h2>
-<h3>Validate the transition</h3>
-<p>The Orders API checks whether the caller may change this order and whether the requested transition is valid. A version check prevents one request from overwriting a more recent update.</p>
-<h3>Commit once</h3>
-<p>One SQL Server transaction saves the new status and an <code>OrderUpdated</code> event in an outbox table. If the transaction rolls back, neither change survives.</p>
-<h3>Return the saved state</h3>
-<p>The API can respond as soon as the transaction commits. If RabbitMQ is offline, the event remains in the outbox until the relay can publish it. The client does not have to wait for the notification.</p>
+<h2>How does a trade reach the ledger?</h2>
+<h3>Separate orders from postings</h3>
+<p>Portfolio owns the order lifecycle. When an execution is confirmed, an authorised integration submits its reference and financial details to Transactions. A unique execution reference prevents a retry from posting the trade twice.</p>
+<h3>Commit the transaction and event</h3>
+<p>A single SQL Server transaction saves the cash and share entries in the ledger and a <code>TransactionPosted</code> event in the outbox. A reversal adds compensating entries and preserves the original record.</p>
+<h3>Publish after commit</h3>
+<p>A relay publishes the event to RabbitMQ. If the broker is unavailable, the committed record stays in the outbox for retry. The relay checks routing and broker confirmation before marking the event as sent.</p>
 </article>
 <article data-path="deliver">
-<h2>How do clients learn about a change?</h2>
-<h3>Route committed events</h3>
-<p>The relay reads committed outbox rows and publishes each event to a RabbitMQ topic exchange. It marks a row as sent only after broker confirmation and a routing check. A retry can deliver the same event twice.</p>
-<h3>Handle retries and duplicates</h3>
-<p>A MassTransit consumer evicts the Redis entry and sends the order ID and version to authorised SignalR subscribers. Repeated eviction is safe. Clients ignore duplicate or older versions and refresh on reconnect.</p>
-<h3>Isolate persistent failures</h3>
-<p>The consumer acknowledges successful processing. Transient failures get bounded retries. After the last attempt, failed messages move to a dead-letter queue for investigation and replay.</p>
+<h2>How does one event reach four services?</h2>
+<h3>Independent queues</h3>
+<p>RabbitMQ routes <code>TransactionPosted</code> through a topic exchange to a separate queue for each subscribing service. MassTransit consumers process the deliveries at their own pace.</p>
+<h3>Account and Portfolio</h3>
+<p>Account updates recent activity. Portfolio applies the cash and share movements to its holdings and transaction history. Each service records the event ID with its update so a repeat delivery cannot apply the same movement twice.</p>
+<h3>Notification and Monitoring</h3>
+<p>Notification sends a SignalR alert to authorised subscribers and records delivery history in MongoDB. Monitoring evaluates the transaction against its rules and stores any cases for review in its own PostgreSQL database.</p>
+</article>
+<article data-path="recover">
+<h2>What if notifications fail?</h2>
+<h3>Isolate the failure</h3>
+<p>A notification failure leaves the ledger intact. The other queues can continue updating account activity, portfolio holdings and monitoring cases while the notification consumer retries.</p>
+<h3>Retry and replay</h3>
+<p>Transient failures get bounded retries. After the last attempt the message moves to a dead-letter queue. A replay keeps the original event ID so the consumer can check delivery history and clients can ignore duplicate alerts.</p>
+<h3>Trace the incident</h3>
+<p>A trace ID connects the API request with the message and its delivery attempts. Services remove credentials and sensitive fields before OpenTelemetry exports logs to Elasticsearch. Engineers can follow the trace in Kibana.</p>
 </article>
 </div>
 </div>

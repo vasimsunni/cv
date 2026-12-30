@@ -10,6 +10,8 @@ Dubai, United Arab Emirates · [Email](mailto:sunni.vasim@gmail.com) · [LinkedI
 
 I judge a design by how easily the next engineer can change it. After 14 years of building .NET systems, I still enjoy sitting down with a junior developer to trace how a single change travels from the database through an API to the screen a customer sees.
 
+[Explore the distributed .NET architecture](https://vasimsunni.github.io/cv/architecture.html) · Follow a transaction through service-owned databases, Redis caches and independent RabbitMQ queues.
+
 ## Professional experience
 
 ### xCube — Senior Software Engineer

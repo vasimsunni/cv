@@ -49,7 +49,7 @@ figcaption .icon{width:15px;height:15px}
 #architecture{padding-top:48px}
 #architecture h2{margin-bottom:8px}
 .portfolio-intro{margin:0 0 20px;color:var(--muted)}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px;border-bottom:1px solid var(--rule)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;border-bottom:1px solid var(--rule)}
 #tabs a{text-align:center;font-size:15px;color:var(--copy);padding:11px 5px 15px;border-bottom:3px solid transparent;margin-bottom:-1px}
 #tabs a[aria-current],#tabs a:hover{color:var(--teal);border-color:var(--teal)}
 #tabs a[aria-current]{font-weight:700}
@@ -102,7 +102,7 @@ footer .btn{margin-left:auto}
 #menu{display:flex;padding:9px 2px}#menu .icon{width:23px;height:23px}
 #menu[aria-expanded=false] .close,#menu[aria-expanded=true] .menu{display:none}
 .intro{padding:47px 0}.hero figcaption{flex-wrap:wrap;gap:2px 10px}
-#tabs{display:grid;grid-template-columns:repeat(2,1fr);border:0;gap:4px 0}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);border:0;gap:4px 0}
 #tabs a{text-align:center;padding:10px 2px;border-bottom:2px solid var(--rule)}
 #tabs a[aria-current]{background:var(--wash);border-color:var(--teal)}
 .case-copy{font-size:15px}.case figure{align-self:center}
@@ -120,11 +120,12 @@ footer .btn{margin:0}.lead{max-width:none}.case figure>a{padding:3px}
 @media(max-width:520px){
 .bar{gap:6px;min-height:62px}.brand{font-size:16px;gap:7px}.brand img{width:29px}
 .actions{gap:9px}.btn{font-size:13px;padding:9px 11px;gap:6px}
-#tabs{grid-template-columns:repeat(2,1fr)}#tabs a{font-size:13px;padding:10px 1px}
+#tabs{grid-template-columns:repeat(2,1fr)}#tabs a:last-child{grid-column:1/-1}#tabs a{font-size:13px;padding:10px 1px}
 .social{gap:14px 19px;font-size:14px}.location{font-size:13px}
 figcaption{font-size:12px}.footline{font-size:12px}.hero figcaption{margin-top:4px}
 }
 @media(max-width:365px){.btn .icon,.brand img{display:none}h1{font-size:44px}.social{gap:12px}}
+.practice a[href="#mcp"]{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 @media print{
 @page{margin:15mm}
 header,.skip,#tabs,footer .btn,.footline,figcaption a:not(.hero a),.chev,.hero{display:none!important}

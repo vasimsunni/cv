@@ -1,6 +1,6 @@
 # Vasim Sunni
 
-**Software Architect | Technical Lead | .NET & Distributed Systems | AI-Assisted Engineering**
+**Software Architect | Technical Lead | .NET & Distributed Systems | AI Integration & Engineering**
 
 Dubai, United Arab Emirates · [Email](mailto:sunni.vasim@gmail.com) · [LinkedIn](https://www.linkedin.com/in/vasim-sunni/) · [GitHub](https://github.com/vasimsunni)
 
@@ -17,6 +17,7 @@ I judge a design by how easily the next engineer can change it. After 14 years o
 Dubai, UAE · 2025 – Present
 
 - Responsible for backend architecture and delivery of assigned trading and banking services, from database design and API contracts through testing and production release with the infrastructure team.
+- Designed a TypeScript MCP server for Elasticsearch and demonstrated it to the CEO. Customer support now investigates routine failures directly in Claude, while engineers use it to trace requests and identify recurring errors.
 - Technical scope includes xCube Stream, the StockGro expansion of xCube Connect and Emirates NBD Instant Deposit. Primary backend contact for StockGro, with direct coordination with Emirates NBD and ADX engineers through launch.
 - A new anti-money laundering (AML) integration brings customer screening and real-time transaction monitoring into a single compliance workflow.
 - A WebSocket playground lets mobile developers inspect subscriptions and compare market updates with the feed. Grouped Elasticsearch logs make individual deliveries easier to trace while reducing log volume.
@@ -67,6 +68,22 @@ Stream now supplies all live market data in the app. Investors see the last avai
 ![The gateway reuses an active upstream subscription on the same instance. Otherwise it subscribes to the feed. Both paths deliver an available snapshot and subsequent updates.](charts/stream.svg)
 
 *.NET 8 · WebSockets · YARP · Redis · Elasticsearch*
+
+### AI-assisted observability with MCP
+
+A failed deposit, missing one-time password or unsuccessful login used to mean a ticket for an engineer. Support can now ask Claude what happened and escalate only cases that need a technical fix.
+
+**From a question to a request timeline**
+
+A TypeScript server connects Claude to Elasticsearch through the Model Context Protocol (MCP). Each tool validates its inputs. A lookup can match a customer identifier internally, then return a timeline with sensitive fields masked.
+
+**How many requests failed?**
+
+When errors spike, engineers ask Claude which failures recur. A single request can generate several log entries. The summary tool counts events across the selected time window, estimates affected requests by correlation ID and reports missing IDs separately. A sample of logs is useful for inspection, but cannot establish a total.
+
+![Illustrative example with five error events. Four events have two distinct correlation IDs. One lacks an ID and may overlap, so the estimate of three requests is uncertain.](charts/mcp.svg)
+
+*TypeScript · Node.js · Claude · MCP · Elasticsearch · Docker*
 
 ### EdAid student and partner platform
 
@@ -186,14 +203,16 @@ The map and the booking status update as the trip progresses. Riders can follow 
 
 **Market data validation** — Automated tests missed errors in how the app ranked market movers. Comparing the original feed with WebSocket messages and the displayed rankings revealed where the selection and scaling rules needed correction.
 
-**Reporting and diagnostics** — ChatGPT provides a second check on monthly TWR reports before manual verification. For diagnostics, Model Context Protocol (MCP) tools apply data masking and query controls to Elasticsearch logs. Counting distinct requests prevents repeated log entries from inflating the number of affected requests.
+**AI tool design** — I found that Claude was using the size of a log sample to answer questions about total failures. I separated search from counting and defined how to handle repeated events and missing correlation IDs. Engineers can inspect the underlying request timeline before acting on the summary. [View the MCP case study](https://vasimsunni.github.io/cv/#mcp)
+
+**Financial reporting** — ChatGPT provides a second check on monthly TWR reports before manual verification.
 
 ## Technical skills
 
 - **Software Architecture** — Solution Architecture, Distributed Systems, Microservices, Domain-Driven Design (DDD), Clean Architecture, CQRS, Design Patterns
 - **Technical Leadership** — Architecture Reviews, Engineering Standards, Team Leadership, Mentoring, Technical Interviews, Partner Coordination, Release Planning
 - **AI-Assisted Engineering** — OpenAI Codex, Claude, ChatGPT, AI Coding Agents, Prompt Engineering, Implementation Planning, Test Generation, Code Review
-- **AI Integration & Validation** — Model Context Protocol (MCP), AI-Assisted Diagnostics, Log Redaction, Cross-Checking Generated Code, Business Rule Validation
+- **AI Integration & Validation** — Model Context Protocol (MCP), AI Tool Integration, Log Redaction, AI-Assisted Diagnostics, Business Rule Validation
 - **Integration Architecture** — API Contracts, OpenAPI, API Versioning, Backward Compatibility, API Gateways, WebSockets, Event-Driven Architecture
 - **Resilience & Data Consistency** — Idempotency, Reconciliation, Retry Policies, Distributed Caching, Rate Limiting, Fault Recovery, Batch Processing
 - **Domain Expertise** — Enterprise Applications, Education Technology, Real-Time Mobility, FinTech, Capital Markets, Payments, AML, KYC

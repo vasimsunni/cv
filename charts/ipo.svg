@@ -1,17 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 450" width="520" height="450" role="img" aria-labelledby="t d">
-<title id="t">Exchange routing for IPO subscriptions</title><desc id="d">Shared investor checks lead to exchange-specific processing. Both exchanges return status and allocation data to the common workflow.</desc>
-<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#476779" d="M0 0 8 4 0 8Z"/></marker></defs>
-<rect width="100%" height="100%" fill="#f6f9fa"/>
-<g text-anchor="middle" font-family="Inter,Arial,sans-serif"><rect x="92.0" y="13" width="336" height="60" rx="5" fill="#18394e" stroke="#18394e" stroke-width="1.3"/><text x="260" y="40" fill="#fff" font-size="16" font-weight="700">IPO subscription request</text>
-<text x="260" y="60" fill="#e0edef" font-size="14" font-weight="400">Check investor number and eligibility</text>
-<path d="M260 73V95" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><path d="M146 150l114 -52 114 52 -114 52Z" fill="#fff" stroke="#187e78" stroke-width="1.7"/><text x="260" y="146" fill="#075951" font-size="15" font-weight="700">Which</text>
-<text x="260" y="165" fill="#075951" font-size="15" font-weight="700">exchange?</text>
-<path d="M146 150H132V243" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><path d="M374 150H388V243" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><text x="105" y="209" fill="#395969" font-size="14" font-weight="700">ADX</text>
-<text x="417" y="209" fill="#395969" font-size="14" font-weight="700">DFM</text>
-<rect x="17.0" y="246" width="230" height="60" rx="5" fill="#fff" stroke="#95adba" stroke-width="1.3"/><text x="132" y="273" fill="#153146" font-size="16" font-weight="700">ADX integration</text>
-<text x="132" y="293" fill="#425d70" font-size="14" font-weight="400">Map ADX request and status</text>
-<rect x="273.0" y="246" width="230" height="60" rx="5" fill="#fff" stroke="#95adba" stroke-width="1.3"/><text x="388" y="273" fill="#153146" font-size="16" font-weight="700">DFM integration</text>
-<text x="388" y="293" fill="#425d70" font-size="14" font-weight="400">Map DFM request and status</text>
-<path d="M132 306V339H260V373" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><path d="M388 306V339H260" stroke="#476779" stroke-width="1.65" fill="none"/><rect x="95.0" y="375" width="330" height="60" rx="5" fill="#e2f3ef" stroke="#46968b" stroke-width="1.3"/><text x="260" y="402" fill="#075951" font-size="16" font-weight="700">Reconcile allocation</text>
-<text x="260" y="422" fill="#1f605e" font-size="14" font-weight="400">Process refunds and investor updates</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="462" viewBox="0 0 560 462" role="img" aria-labelledby="t d">
+<title id="t">Exchange adapters and allocation processing</title><desc id="d">Shared eligibility and funding checks precede the ADX or DFM adapter. Each adapter maps exchange responses to a common allocation, refund and notification workflow.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6.8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#476779" d="M0 0 8 4 0 8Z"/></marker></defs>
+<rect width="560" height="462" fill="#f6f9fa"/>
+<g text-anchor="middle" font-family="Inter,Arial,sans-serif">
+<rect x="70" y="10" width="420" height="68" rx="6" fill="#18394e" stroke="#18394e" stroke-width="1.35"/>
+<text x="280" y="37" fill="#ffffff" font-size="17" font-weight="700">IPO subscription workflow</text>
+<text x="280" y="61" fill="#e1f0f2" font-size="15" font-weight="400">Validate investor eligibility and reserve funds</text>
+<path d="M280 78V109H142V142" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="142" y="103" fill="#345668" font-size="14" font-weight="700">Abu Dhabi</text>
+<path d="M280 78V109H418V142" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="418" y="103" fill="#345668" font-size="14" font-weight="700">Dubai</text>
+<rect x="13" y="145" width="258" height="68" rx="6" fill="#ffffff" stroke="#90aeb9" stroke-width="1.35"/>
+<text x="142" y="172" fill="#16394e" font-size="17" font-weight="700">ADX adapter</text>
+<text x="142" y="196" fill="#38586a" font-size="15" font-weight="400">Map request and status</text>
+<rect x="289" y="145" width="258" height="68" rx="6" fill="#ffffff" stroke="#90aeb9" stroke-width="1.35"/>
+<text x="418" y="172" fill="#16394e" font-size="17" font-weight="700">DFM adapter</text>
+<text x="418" y="196" fill="#38586a" font-size="15" font-weight="400">Map request and status</text>
+<path d="M142 213V240H418V213" fill="none" stroke="#476779" stroke-width="1.7"/>
+<path d="M280 240V265" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="70" y="268" width="420" height="68" rx="6" fill="#eaf1f6" stroke="#6f95a8" stroke-width="1.35"/>
+<text x="280" y="295" fill="#14394f" font-size="17" font-weight="700">Allocation reconciliation</text>
+<text x="280" y="319" fill="#335769" font-size="15" font-weight="400">Map exchange results to subscription records</text>
+<path d="M280 336V380" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="70" y="383" width="420" height="68" rx="6" fill="#e5f4f1" stroke="#238179" stroke-width="1.35"/>
+<text x="280" y="410" fill="#075d57" font-size="17" font-weight="700">Post-allocation processing</text>
+<text x="280" y="434" fill="#245757" font-size="15" font-weight="400">Process refunds and notify investors</text>
 </g></svg>

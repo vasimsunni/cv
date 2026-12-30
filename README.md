@@ -51,149 +51,149 @@ India · 5 Years
 
 ## Software Architecture Case Studies
 
-A selection of recent projects at xCube and earlier work in education and mobility.
+Selected architecture decisions across distributed systems, AI integration, payments and real-time applications.
 
-### xCube Stream
+### xCube Stream — WebSocket subscription management
 
-The xCube mobile app depended directly on a third-party provider for live prices, order books and top movers. A newly opened screen also needed a price to display, even when the market was quiet.
+The mobile app once depended directly on an external market data provider. A newly opened order book needed an initial price even when the market was idle.
 
-**How Stream keeps prices current**
+**Shared upstream subscriptions**
 
-Each gateway instance shares one feed subscription among investors following the same instrument. Stream sends the latest available snapshot as soon as an investor subscribes, then delivers live updates over WebSockets. After a feed interruption, Stream restores the subscriptions.
+xCube Stream validates the client and routes each instrument subscription to a local subscriber group. Each gateway instance maintains one upstream subscription per instrument and distributes the updates to all authorised subscribers.
 
-**Impact across the mobile app**
+**Snapshot delivery and feed recovery**
 
-Stream now supplies all live market data in the app. Investors see the last available price without waiting for another trade. The market data API also uses bond prices retained in Redis when its primary quote is missing.
+New subscribers receive the latest available snapshot before live updates. The gateway restores subscriptions after a feed interruption. All live prices, order books and market rankings in the app now use the same WebSocket interface.
 
-![The gateway reuses an active upstream subscription on the same instance. Otherwise it subscribes to the feed. Both paths deliver an available snapshot and subsequent updates.](charts/stream.svg)
+![The gateway validates a WebSocket subscription, reuses or establishes an upstream feed for the instrument, then delivers a snapshot and subsequent updates to authorised subscribers.](charts/stream.svg)
 
 *.NET 8 · WebSockets · YARP · Redis · Elasticsearch*
 
-### AI-assisted observability with MCP
+### MCP observability — Request correlation and incident analysis
 
-A failed deposit, missing one-time password or unsuccessful login used to mean a ticket for an engineer. Support can now ask Claude what happened and escalate only cases that need a technical fix.
+Support teams needed an engineering ticket to investigate deposit, login and one-time password failures. Engineers also had to trace recurring errors across services whenever monitoring dashboards showed a spike.
 
-**From a question to a request timeline**
+**Scoped diagnostic access**
 
-A TypeScript server connects Claude to Elasticsearch through the Model Context Protocol (MCP). Each tool validates its inputs. A lookup can match a customer identifier internally, then return a timeline with sensitive fields masked.
+A TypeScript server gives Claude access to a defined set of Elasticsearch queries through the Model Context Protocol (MCP). Typed tools validate filters and time ranges. The server can match customer identifiers internally while limiting the response to relevant diagnostic fields.
 
-**How many requests failed?**
+**Request-level impact assessment**
 
-When errors spike, engineers ask Claude which failures recur. A single request can generate several log entries. The summary tool counts events across the selected time window, estimates affected requests by correlation ID and reports missing IDs separately. A sample of logs is useful for inspection, but cannot establish a total.
+Engineers can inspect a request timeline or estimate incident scope across the full reporting window. Aggregations group events by correlation ID and report missing IDs separately. Support can investigate routine failures directly and escalate cases that require technical intervention.
 
-![Illustrative example with five error events. Four events have two distinct correlation IDs. One lacks an ID and may overlap, so the estimate of three requests is uncertain.](charts/mcp.svg)
+![Claude invokes typed MCP tools. A scoped Elasticsearch query returns either a correlated request timeline or an aggregate impact estimate. Response filters mask sensitive fields before review.](charts/mcp.svg)
 
 *TypeScript · Node.js · Claude · MCP · Elasticsearch · Docker*
 
-### EdAid student and partner platform
+### EdAid student and partner platform — CQRS and asynchronous payment processing
 
-Students and education partners need up-to-date account information. Checking a balance is a short request, while recurring payments and provider checks can take longer and sometimes need another attempt.
+Student balance enquiries must remain responsive while recurring payments and provider checks run in the background. Both student and partner portals depend on the same account data.
 
-**How the portals share services**
+**Independent query and command paths**
 
-Both Vue.js portals use the same .NET APIs. CQRS separates account queries from payment commands. RabbitMQ delivers background tasks to workers, and Azure WebJobs handles recurring work independently of the browser session.
+The .NET API uses Command Query Responsibility Segregation (CQRS) to separate account reads from payment commands. RabbitMQ routes queued tasks to workers. Azure WebJobs handles recurring operations independently of the browser session.
 
-**Impact on students and staff**
+**Operational scale**
 
-Students can check an account without waiting for recurring work to finish. Automation reduced manual processing by 30% on a platform serving more than 12,000 students and processing over a million transactions a year.
+The portals can return account data while payment processing continues. Automation reduced manual processing by 30% on a platform serving more than 12,000 students and handling over a million transactions a year.
 
-![Shared APIs separate account queries from payment commands. Background work moves through RabbitMQ to workers so account reads can proceed independently.](charts/portals.svg)
+![The shared API routes account queries to the read path and payment commands to background processing. RabbitMQ delivers queued work to workers independently of portal queries.](charts/portals.svg)
 
 *.NET Core · Vue.js · CQRS · RabbitMQ · Azure WebJobs*
 
-### Emirates NBD Instant Deposit
+### Emirates NBD Instant Deposit — Virtual account reconciliation
 
-A transfer could reach a trading account through the manual deposit process before the bank notification arrived. Processing the notification as a new deposit could credit the same transfer twice.
+A bank notification can arrive after the operations team has already credited a transfer manually. Posting the late notification as a new deposit would duplicate the credit.
 
-**How the wallet recognises a transfer**
+**Notification and posting boundaries**
 
-The wallet identifies the investor from the virtual account and checks the sender, allowing for abbreviations in the account name. Eligible transfers proceed automatically. When a transfer needs review, operations staff can see the account history and link the notification to an existing credit.
+The wallet records the notification before requesting a credit. Virtual account mapping identifies the investor, and sender validation determines whether the transfer qualifies for automatic posting. Exceptions go to operations for review.
 
-**Impact on funding and reconciliation**
+**Duplicate prevention and recovery**
 
-Investors gained an instant funding option alongside manual deposits. Operations staff can resolve a late notification without posting a second credit. A confirmed posting failure can be retried without replaying the whole transfer.
+Operations can link the notification to a matching manual deposit. A confirmed posting failure can be retried independently, preserving the original notification and its reconciliation history.
 
-![Review exceptions and link an existing deposit if applicable. Eligible deposits go to brokerage posting. Confirm the posting outcome before retrying a failure.](charts/deposits.svg)
+![The wallet records the notification and checks the sender. Operations can reconcile an exception against an existing credit or approve a new posting. Only confirmed posting failures qualify for retry.](charts/deposits.svg)
 
 *.NET · REST APIs · OAuth 2.0 · Mutual TLS*
 
-### xCube Connect
+### xCube Connect — Exchange-level authorisation for partner APIs
 
-The original integration supported iVestor. Adding StockGro meant the same investor could have access to different UAE exchanges depending on which partner app they used.
+Extending xCube Connect from iVestor to StockGro introduced a channel-specific access requirement. An investor with accounts on several exchanges may have permission to trade on only some of them through a particular partner.
 
-**How Connect decides what a partner can access**
+**Account scope resolution**
 
-Before querying orders, Connect checks the partner’s exchange permissions against the investor’s linked accounts. The order service receives only eligible accounts. When none qualify, Connect skips the query entirely.
+Connect matches the investor’s linked accounts against the exchanges authorised for the partner. The order service receives only eligible account identifiers. If the intersection is empty, Connect skips the downstream query.
 
-**Impact on partner trading**
+**Consistent access across the order lifecycle**
 
-StockGro customers can trade on UAE exchanges through xCube. The same permissions govern order actions, open orders and execution history, so customers see a consistent account view throughout a trade.
+Order submissions, open orders and execution history all apply the same policy. StockGro clients can trade on eligible UAE exchanges without gaining access to unrelated accounts.
 
-![The partner channel and linked investor determine which accounts can access each exchange. Empty scope stops the query. Eligible accounts constrain the downstream request.](charts/connect.svg)
+![Partner exchange permissions and linked investor accounts determine the eligible account set. An empty set bypasses the order service. Otherwise only eligible accounts enter the query.](charts/connect.svg)
 
 *ASP.NET Core · OpenAPI · OAuth 2.0 · SQL Server*
 
-### Investment performance and reporting
+### Investment performance — Portfolio valuation and time-weighted returns
 
-A portfolio can grow even when prices stay flat. If an investor transfers shares into an account, the increase in value can look like an investment gain. A new account also has no previous closing balance for comparison.
+An incoming securities transfer increases portfolio value without generating investment income. The return calculation must also handle the first valuation, when no prior closing balance exists.
 
-**How the calculation separates transfers from returns**
+**Cash flow classification and valuation**
 
-The time-weighted return (TWR) calculation uses transfer direction from Oracle to distinguish incoming and outgoing shares. Separate opening-day rules handle the first valuation. The scheduled job verifies earnings each day before linking returns across the month.
+The scheduled job uses transfer direction from Oracle to classify incoming and outgoing securities. Opening balance rules establish the valuation baseline. The job verifies daily earnings before linking daily returns into a monthly time-weighted return (TWR).
 
-**Impact on reporting**
+**Reporting continuity**
 
-Monthly reports distinguish investment performance from changes in holdings due to transfers. The profit and loss (P&L) job can recover a missed run the following day, keeping the reporting period complete.
+Monthly reports separate investment performance from external flows. The profit and loss (P&L) job can recover a missed run the following day, preserving coverage for the reporting period.
 
-![Classify external cash and share movements separately from changes in the value of investments. Verify daily earnings before reporting period returns.](charts/returns.svg)
+![The job establishes an opening valuation, classifies cash flows and securities transfers, verifies daily earnings and links daily returns for the monthly report.](charts/returns.svg)
 
 *Oracle · Dapper · .NET background services · Excel*
 
-### ADX and DFM IPO subscriptions
+### ADX and DFM — Multi-exchange IPO integration
 
-xCube already supported initial public offerings on the Dubai Financial Market (DFM). The Abu Dhabi Securities Exchange (ADX) used different request formats and status messages for many of the same investor actions.
+Adding the Abu Dhabi Securities Exchange (ADX) to the existing Dubai Financial Market (DFM) integration required different message formats and status mappings for the same subscription lifecycle.
 
-**How one workflow serves two exchanges**
+**Shared workflow and exchange adapters**
 
-The shared workflow checks the investor number and eligibility, then blocks the subscription funds. Each exchange integration translates its own requests and responses. Allocation results return to the shared workflow for refunds and investor notifications.
+The common workflow validates investor numbers, checks eligibility and reserves subscription funds. Each adapter translates the subscription request into the exchange format and maps its response back to the shared workflow.
 
-**Impact on exchange coverage**
+**Allocation and settlement**
 
-IPO coverage expanded from one exchange to two. Investors follow the same subscription steps on both, while changes to an exchange’s message format stay within its integration.
+Both exchanges reuse the same allocation, refund and investor notification logic. Changes to one exchange’s message format stay within its adapter.
 
-![Shared investor checks lead to exchange-specific processing. Both exchanges return status and allocation data to the common workflow.](charts/ipo.svg)
+![Shared eligibility and funding checks precede the ADX or DFM adapter. Each adapter maps exchange responses to a common allocation, refund and notification workflow.](charts/ipo.svg)
 
 *.NET · RabbitMQ · Redis · SQL Server*
 
-### Real-time AML monitoring
+### Real-time AML monitoring — Batch processing and selective retries
 
-Customer onboarding, deposits, trading orders and withdrawals take place in different parts of xCube. A deposit alone tells the compliance team little about what the customer did before or after it.
+Customer screening and transaction monitoring depend on records from separate workflows. Compliance staff need to review deposits, orders and withdrawals in the context of the same customer profile.
 
-**How customer and transaction data connect**
+**Customer and transaction correlation**
 
-The new anti-money laundering (AML) integration links customer screening at onboarding with real-time transaction monitoring. Three scheduled jobs supply customer profiles, cash movements and orders. The monitoring system connects these records to the same customer.
+Three scheduled jobs supply onboarding data, cash movements and trading orders to the anti-money laundering (AML) integration. The monitoring service links the records to the customer for screening and real-time transaction review.
 
-**What compliance teams can see**
+**Partial batch recovery**
 
-Compliance staff can follow activity across four workflows, from onboarding to a deposit, a trade and a withdrawal. Batch submissions reduce API calls. When a record fails, the service can retry it without resending records already accepted.
+Batch submission reduces API calls. The integration retries confirmed failures without resubmitting accepted records. It preserves unresolved outcomes for review, so a partial failure does not trigger a full batch replay.
 
-![Onboarding supplies the customer profile. Deposits, orders and withdrawals provide transaction activity. The xCube integration links this activity to the customer for screening and real-time monitoring.](charts/aml.svg)
+![Customer and transaction records enter the monitoring integration in batches. Accepted records stay complete, confirmed failures qualify for retry and uncertain outcomes require review.](charts/aml.svg)
 
 *.NET 10 · REST APIs · Entity Framework Core · Dapper*
 
-### Live ride booking and tracking
+### Mobility services — Real-time trip tracking with SignalR
 
-A booking confirmation tells passengers that a driver is on the way. It cannot tell them where the vehicle is now or whether the trip status has changed.
+Vehicle position and booking status change independently during an active trip. A rider needs both updates on the same screen while the driver approaches and the trip progresses.
 
-**How the booking stays current**
+**Persistent event delivery**
 
-SignalR keeps a connection open between the booking service and the rider’s screen. Location updates move the vehicle on the map, while trip status updates change the booking information. Both travel over the same connection.
+The booking service delivers driver coordinates and trip status events over a shared SignalR connection. The rider application routes location events to the map and status changes to the booking view.
 
-**What the passenger sees**
+**Independent client updates**
 
-The map and the booking status update as the trip progresses. Riders can follow the driver’s approach and see a status change without refreshing the page or checking a separate screen.
+The map can reflect a new position while the booking status remains unchanged. A status transition updates the trip details without forcing a page reload or interrupting location tracking.
 
-![Position and trip status updates reach the rider through the same SignalR channel, keeping the map and booking status current.](charts/rides.svg)
+![Driver location and trip status events travel over one persistent SignalR connection. The rider application updates the map and booking view independently.](charts/rides.svg)
 
 *ASP.NET MVC · SignalR · SQL Server · jQuery*
 
@@ -203,7 +203,7 @@ The map and the booking status update as the trip progresses. Riders can follow 
 
 **Market data validation** — Automated tests missed errors in how the app ranked market movers. Comparing the original feed with WebSocket messages and the displayed rankings revealed where the selection and scaling rules needed correction.
 
-**AI tool design** — I found that Claude was using the size of a log sample to answer questions about total failures. I separated search from counting and defined how to handle repeated events and missing correlation IDs. Engineers can inspect the underlying request timeline before acting on the summary. [View the MCP case study](https://vasimsunni.github.io/cv/#mcp)
+**AI tool design** — I defined separate MCP tools for request tracing and incident analysis. Trace queries reconstruct individual requests. Aggregate queries use the full reporting window and expose gaps in correlation data so engineers can assess the reliability of the estimate. [View the MCP case study](https://vasimsunni.github.io/cv/#mcp)
 
 **Financial reporting** — ChatGPT provides a second check on monthly TWR reports before manual verification.
 

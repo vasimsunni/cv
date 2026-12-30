@@ -1,17 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 450" width="520" height="450" role="img" aria-labelledby="t d">
-<title id="t">Order access in xCube Connect</title><desc id="d">The partner channel and linked investor determine which accounts can access each exchange. Empty scope stops the query. Eligible accounts constrain the downstream request.</desc>
-<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#476779" d="M0 0 8 4 0 8Z"/></marker></defs>
-<rect width="100%" height="100%" fill="#f6f9fa"/>
-<g text-anchor="middle" font-family="Inter,Arial,sans-serif"><rect x="92.0" y="13" width="336" height="60" rx="5" fill="#18394e" stroke="#18394e" stroke-width="1.3"/><text x="260" y="40" fill="#fff" font-size="16" font-weight="700">xCube Connect · StockGro request</text>
-<text x="260" y="60" fill="#e0edef" font-size="14" font-weight="400">Resolve investor and exchange permissions</text>
-<path d="M260 73V95" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><path d="M146 150l114 -52 114 52 -114 52Z" fill="#fff" stroke="#187e78" stroke-width="1.7"/><text x="260" y="146" fill="#075951" font-size="15" font-weight="700">Any eligible</text>
-<text x="260" y="165" fill="#075951" font-size="15" font-weight="700">accounts?</text>
-<path d="M146 150H132V243" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><path d="M374 150H388V243" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><text x="105" y="209" fill="#395969" font-size="14" font-weight="700">No</text>
-<text x="417" y="209" fill="#395969" font-size="14" font-weight="700">Yes</text>
-<rect x="17.0" y="246" width="230" height="60" rx="5" fill="#fdf6e8" stroke="#c7a36b" stroke-width="1.3"/><text x="132" y="273" fill="#754711" font-size="16" font-weight="700">Stop the request</text>
-<text x="132" y="293" fill="#765322" font-size="14" font-weight="400">No downstream query</text>
-<rect x="273.0" y="246" width="230" height="60" rx="5" fill="#fff" stroke="#95adba" stroke-width="1.3"/><text x="388" y="273" fill="#153146" font-size="16" font-weight="700">Query order service</text>
-<text x="388" y="293" fill="#425d70" font-size="14" font-weight="400">Pass eligible accounts</text>
-<path d="M388 306V373" fill="none" stroke="#476779" stroke-width="1.65" marker-end="url(#a)"/><rect x="273.0" y="375" width="230" height="60" rx="5" fill="#e2f3ef" stroke="#46968b" stroke-width="1.3"/><text x="388" y="402" fill="#075951" font-size="16" font-weight="700">Return scoped data</text>
-<text x="388" y="422" fill="#1f605e" font-size="14" font-weight="400">Orders and executions</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="462" viewBox="0 0 560 462" role="img" aria-labelledby="t d">
+<title id="t">Partner entitlements and account scope</title><desc id="d">Partner exchange permissions and linked investor accounts determine the eligible account set. An empty set bypasses the order service. Otherwise only eligible accounts enter the query.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6.8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#476779" d="M0 0 8 4 0 8Z"/></marker></defs>
+<rect width="560" height="462" fill="#f6f9fa"/>
+<g text-anchor="middle" font-family="Inter,Arial,sans-serif">
+<rect x="13" y="10" width="258" height="68" rx="6" fill="#18394e" stroke="#18394e" stroke-width="1.35"/>
+<text x="142" y="37" fill="#ffffff" font-size="17" font-weight="700">Partner entitlements</text>
+<text x="142" y="61" fill="#e1f0f2" font-size="15" font-weight="400">Permitted exchanges</text>
+<rect x="289" y="10" width="258" height="68" rx="6" fill="#18394e" stroke="#18394e" stroke-width="1.35"/>
+<text x="418" y="37" fill="#ffffff" font-size="17" font-weight="700">Investor account links</text>
+<text x="418" y="61" fill="#e1f0f2" font-size="15" font-weight="400">Accounts by exchange</text>
+<path d="M142 78V107H418V78" fill="none" stroke="#476779" stroke-width="1.7"/>
+<path d="M280 107V133" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="70" y="136" width="420" height="68" rx="6" fill="#eaf1f6" stroke="#6f95a8" stroke-width="1.35"/>
+<text x="280" y="163" fill="#14394f" font-size="17" font-weight="700">Account scope resolution</text>
+<text x="280" y="187" fill="#335769" font-size="15" font-weight="400">Intersect linked accounts with exchange rights</text>
+<path d="M280 204V235H142V257" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="142" y="229" fill="#345668" font-size="14" font-weight="700">No match</text>
+<path d="M280 204V235H418V257" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="418" y="229" fill="#345668" font-size="14" font-weight="700">Match</text>
+<rect x="13" y="260" width="258" height="68" rx="6" fill="#e5f4f1" stroke="#238179" stroke-width="1.35"/>
+<text x="142" y="287" fill="#075d57" font-size="17" font-weight="700">No eligible accounts</text>
+<text x="142" y="311" fill="#245757" font-size="15" font-weight="400">Bypass the order service</text>
+<rect x="289" y="260" width="258" height="68" rx="6" fill="#ffffff" stroke="#90aeb9" stroke-width="1.35"/>
+<text x="418" y="287" fill="#16394e" font-size="17" font-weight="700">Order service query</text>
+<text x="418" y="311" fill="#38586a" font-size="15" font-weight="400">Filter by eligible account IDs</text>
+<path d="M418 328V380" fill="none" stroke="#476779" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="289" y="383" width="258" height="68" rx="6" fill="#e5f4f1" stroke="#238179" stroke-width="1.35"/>
+<text x="418" y="410" fill="#075d57" font-size="17" font-weight="700">Authorised results</text>
+<text x="418" y="434" fill="#245757" font-size="15" font-weight="400">Orders and executions</text>
 </g></svg>

@@ -25,10 +25,10 @@
 <g text-anchor="middle" font-family="Inter, Arial, sans-serif" fill="#17374e" font-weight="700" font-size="15">
 <text x="67" y="113">Web portals</text><text x="443" y="113">Mobile apps</text>
 <text x="255" y="79" fill="white" font-size="27">.NET</text>
-<text x="255" y="108" fill="#aeebe1" font-size="16">API services</text>
-<text x="268" y="237">Queue</text><text x="459" y="227" font-size="14">Worker</text><text x="459" y="244" font-size="14">service</text>
+<text x="255" y="108" fill="#aeebe1" font-size="16">API layer</text>
+<text x="268" y="237">Queue</text><text x="459" y="227" font-size="14">Job</text><text x="459" y="244" font-size="14">worker</text>
 <g fill="#395a70" font-size="13.5" font-weight="400">
-<text x="153" y="74">HTTPS</text><text x="355" y="74">HTTPS</text><text x="243" y="177" text-anchor="end">Background tasks</text><text x="351" y="218">Jobs</text>
+<text x="153" y="74">HTTPS</text><text x="355" y="74">HTTPS</text><text x="243" y="177" text-anchor="end">Enqueue task</text><text x="351" y="218">Dequeue</text>
 </g></g>
 <path d="M355 88" fill="none" stroke="#87a7b0" stroke-dasharray="3 4"/>
 </svg>
